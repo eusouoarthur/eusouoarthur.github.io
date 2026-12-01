@@ -397,7 +397,7 @@
       ajustar(j == null ? null : { a: i, b: j, t: t });
     }
     function posItem(n) { return n && n.matches('button[data-tema]') ? posDe(n.dataset.tema || null) : null; }
-    var cel = A.tamborCelular(hero, lista, { aoGirar: function (a, b, t) {
+    var cel = A.tamborCelular(hero, lista, { fechar: function () { fecharMenu(); }, aoGirar: function (a, b, t) {
       var i = posItem(a), j = posItem(b);
       if (i == null) { if (j == null) return; i = j; j = null; t = 0; }
       girarEntre(i, j, t);

@@ -162,6 +162,10 @@
         if (cy(ns[k]) <= m) { a = ns[k]; b = ns[k + 1] || null; }
       }
       if (b) t = Math.max(0, Math.min(1, (m - cy(a)) / (cy(b) - cy(a))));
+      // Perto de uma opção a frase já fica parada nela: o tambor às vezes para um instante um pouco fora do meio antes
+      // de encaixar (rodinha do mouse, dedo solto devagar) e a palavra parecia ir para o lugar errado e voltar (01/12/2026).
+      t = Math.max(0, Math.min(1, (t - 0.2) / 0.6));
+      t = t * t * (3 - 2 * t);
       if (opts.aoGirar) opts.aoGirar(a, b, t);
       var c = doMeio();
       if (c !== centro) {
@@ -180,6 +184,12 @@
       e.preventDefault(); e.stopImmediatePropagation();
       lista.scrollTo({ top: cy(n) - lista.clientHeight / 2, behavior: 'smooth' });
     }, true);
+    // Tocar fora das opções (no vazio do tambor, na frase fora da palavra, no fundo) fecha o menu (01/12/2026).
+    document.addEventListener('click', function (e) {
+      if (!tamborCel.matches || !hero.classList.contains('menu-aberto') || !opts.fechar) return;
+      if (e.target.closest('.tema-item, .tambor, .menu-pe a')) return;
+      opts.fechar();
+    });
     // "sobre mim" (e "home", fora da home) ficam fixos no pé da tela, centralizados, fora do tambor (01/12/2026).
     var pe = document.createElement('div');
     pe.className = 'menu-pe';
@@ -252,7 +262,7 @@
       lis.forEach(function (li, k) { li.classList.toggle('atual', k === pos); });
     }
     function idxDe(n) { return n && n.dataset.frase ? idxDaFrase(n.dataset.frase) : null; }
-    var cel = tamborCelular(hero, lista, { aoGirar: function (a, b, t) {
+    var cel = tamborCelular(hero, lista, { fechar: function () { fechar(); }, aoGirar: function (a, b, t) {
       var i = idxDe(a), j = idxDe(b);
       if (i == null) { if (j == null) return; i = j; j = null; t = 0; }
       girarEntre(i, j, t);
