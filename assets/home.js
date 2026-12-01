@@ -387,10 +387,12 @@
     tamborEl.setAttribute('aria-expanded', 'false');
     var aberto = false, esperaFechar = null, esperaVeu = null;
     function posDe(id) { var k = -1; temas.forEach(function (t, i) { if (t.id === id) k = i; }); return k < 0 ? N - 1 : N - 2 - k; }
+    var cel = A.tamborCelular(hero, lista, function (b) { if (b.matches('button[data-tema]')) girarPara(posDe(b.dataset.tema || null)); });
     function abrirMenu() {
       clearTimeout(esperaFechar);
       if (aberto || hero.classList.contains('animando')) return;
       aberto = true;
+      cel.abrir(lista.querySelector('button[aria-pressed="true"]') || lista.querySelector('button[data-tema=""]'));
       clearTimeout(esperaVeu);
       document.body.classList.remove('veu-saindo');
       hero.classList.add('menu-aberto');
@@ -409,6 +411,7 @@
       esperaVeu = setTimeout(function () { document.body.classList.remove('veu-saindo'); }, 480);
       tamborEl.setAttribute('aria-expanded', 'false');
       if (pos !== posDe(sel)) girarPara(posDe(sel));
+      setTimeout(cel.limpar, 260);
     }
     function fecharDepois() { clearTimeout(esperaFechar); esperaFechar = setTimeout(fecharMenu, 220); }
     var mouse = function (e) { return e.pointerType === 'mouse'; };

@@ -119,7 +119,7 @@
       return '<a class="tema-item" style="--k:' + i + '" href="' + HOME + '?cat=' + encodeURIComponent(c.id) + '#site" data-frase="' + esc(c.frase) + '"' + (atual && c.id === atual.id ? ' aria-current="page"' : '') + '>' + esc(c.nome.toLowerCase()) + '</a>';
     }).join('') + '<span class="lista-fim">' +
       '<a class="tema-item" style="--k:' + cats.length + '" href="' + ROOT + 'sobre/"' + (ativa === 'sobre' ? ' aria-current="page"' : '') + '>sobre mim</a>' +
-      '<a class="tema-item" style="--k:' + (cats.length + 1) + '" href="' + HOME + '#site">home</a></span>';
+      '<a class="tema-item" style="--k:' + (cats.length + 1) + '" href="' + HOME + '#site" data-frase="da comunicação">home</a></span>';
     return '<section class="hero hero-topo"><div class="cuido"><span class="cuido-verbo"><span class="cuido-intro">Oi! Eu sou o</span> <span class="cuido-nome">Arthur Ramos,</span> <span class="quebra">e cuido</span></span> ' +
       // O mesmo rolo da home: as frases das categorias e "da comunicação." giram como um tambor.
       '<span class="tambor tambor-fixo" role="button" tabindex="0" aria-label="Escolher o que eu cuido (agora: ' + esc(palavra) + ')" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-cuido">' +
@@ -128,6 +128,61 @@
       '</ul></span></span></div>' +
       // "Saiba mais sobre mim" saiu (pedido do Arthur, 27/11/2026): "sobre mim" já está no menu.
       '<nav class="lista" id="menu-cuido" aria-label="O que eu cuido">' + itens + '</nav></section>';
+  }
+  // Menu da palavra no celular (01/12/2026, pedido do Arthur): tambor no estilo do iOS, no meio da tela, sem caixa.
+  // A frase fica nítida em cima; a opção do meio do tambor já troca a palavra vermelha da frase.
+  // Tocar na opção do meio escolhe; tocar em outra gira o tambor até ela. Vale na home e nas outras páginas.
+  var tamborCel = window.matchMedia('(hover: none), (max-width: 599px)');
+  function tamborCelular(hero, lista, aoCentro) {
+    var ALT = 52, centro = null, pinta = 0;
+    function itens() { return [].filter.call(lista.querySelectorAll('.tema-item'), function (n) { return n.offsetParent; }); }
+    function doMeio() {
+      var m = lista.scrollTop + lista.clientHeight / 2, melhor = null, dm = 1e9;
+      itens().forEach(function (n) { var d = Math.abs(n.offsetTop + n.offsetHeight / 2 - m); if (d < dm) { dm = d; melhor = n; } });
+      return melhor;
+    }
+    function pintar() {
+      pinta = 0;
+      var m = lista.scrollTop + lista.clientHeight / 2;
+      itens().forEach(function (n) {
+        var d = (n.offsetTop + n.offsetHeight / 2 - m) / ALT, a = Math.min(Math.abs(d), 3);
+        n.style.transform = 'perspective(500px) rotateX(' + (-d * 22).toFixed(1) + 'deg) scale(' + (1 - a * 0.12).toFixed(3) + ')';
+        n.style.opacity = String(Math.max(0, 1 - a * 0.32).toFixed(2));
+        n.style.filter = a > 0.15 ? 'blur(' + (a * 1.6).toFixed(1) + 'px)' : '';
+      });
+      var c = doMeio();
+      if (c !== centro) {
+        if (centro) centro.classList.remove('centro');
+        centro = c;
+        if (c) { c.classList.add('centro'); aoCentro(c); }
+      }
+    }
+    lista.addEventListener('scroll', function () { if (tamborCel.matches && !pinta) pinta = requestAnimationFrame(pintar); }, { passive: true });
+    // Tocar fora do meio só gira até a opção; o clique não segue.
+    lista.addEventListener('click', function (e) {
+      if (!tamborCel.matches) return;
+      var n = e.target.closest('.tema-item');
+      if (!n || n === doMeio()) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      lista.scrollTo({ top: n.offsetTop + n.offsetHeight / 2 - lista.clientHeight / 2, behavior: 'smooth' });
+    }, true);
+    return {
+      abrir: function (inicial) {
+        if (!tamborCel.matches) return;
+        var cuido = hero.querySelector('.cuido'), b = cuido.getBoundingClientRect().bottom;
+        hero.style.setProperty('--tambor-top', Math.max(16, Math.min(b + 28, innerHeight - 300)) + 'px');
+        centro = null;
+        requestAnimationFrame(function () {
+          var n = inicial && inicial.offsetParent ? inicial : itens()[0];
+          if (n) lista.scrollTop = n.offsetTop + n.offsetHeight / 2 - lista.clientHeight / 2;
+          pintar();
+        });
+      },
+      limpar: function () {
+        itens().forEach(function (n) { n.style.transform = n.style.opacity = n.style.filter = ''; n.classList.remove('centro'); });
+        centro = null;
+      }
+    };
   }
   function ligarCabecalhoFrase(el) {
     var hero = el.querySelector('.hero-topo');
@@ -155,8 +210,10 @@
     requestAnimationFrame(function () { requestAnimationFrame(function () { rolo.classList.add('suave'); }); });
     var veu = document.createElement('div'); veu.className = 'veu'; document.body.appendChild(veu);
     var aberto = false, espera = null, esperaVeu = null;
+    var cel = tamborCelular(hero, lista, function (a) { if (a.dataset.frase) girarPara(idxDaFrase(a.dataset.frase)); });
     function abrir() {
       clearTimeout(espera); if (aberto) return; aberto = true;
+      cel.abrir(lista.querySelector('a[aria-current]'));
       clearTimeout(esperaVeu); document.body.classList.remove('veu-saindo');
       hero.classList.add('menu-aberto'); document.body.classList.add('com-veu'); palavra.setAttribute('aria-expanded', 'true');
     }
@@ -164,6 +221,7 @@
       clearTimeout(espera); if (!aberto) return; aberto = false;
       hero.classList.remove('menu-aberto'); document.body.classList.add('veu-saindo'); document.body.classList.remove('com-veu');
       palavra.setAttribute('aria-expanded', 'false'); if (pos !== original) girarPara(original);
+      setTimeout(cel.limpar, 260);
       esperaVeu = setTimeout(function () { document.body.classList.remove('veu-saindo'); }, 480);
     }
     var mouse = function (e) { return e.pointerType === 'mouse'; };
@@ -190,7 +248,7 @@
     if (!d) return '<img src="' + fallback + '" alt="" loading="lazy">';
     function srcset(ext) { return d[2].map(function (L) { return caminho(img.replace(/\.(jpg|png)$/, '.' + L + '.' + ext)) + ' ' + L + 'w'; }).join(', '); }
     return '<picture><source type="image/avif" srcset="' + srcset('avif') + '" sizes="' + sizes + '"><source type="image/webp" srcset="' + srcset('webp') + '" sizes="' + sizes + '">' +
-      '<img src="' + fallback + '" alt="" loading="lazy" decoding="async" width=""' + d[0] + '" height="' + d[1] + '"></picture>';
+      '<img src="' + fallback + '" alt="" loading="lazy" decoding="async" width="' + d[0] + '" height="' + d[1] + '"></picture>';
   }
   // Prévia ao passar o mouse (só computador).
   // Peça com imagens: janela ao lado folheando as páginas sozinha (1,2 s cada), com contador e a ficha.
@@ -356,7 +414,7 @@
     if (k === 'play') return playCentro(etq);
     return '<span class="pp-tag" role="img" aria-label="' + esc(etq) + '" title="' + esc(etq) + '">' + iconeDe(etq) + '</span>';
   }
-  window.AR = { parearCelular: parearCelular, iconeCapa: iconeCapa, janelaMostrar: janelaMostrar, janelaEsconder: janelaEsconder, pic: pic, ROOT: ROOT, HOME: HOME, S: S, esc: esc, caminho: caminho, thumb: thumb, fmtData: fmtData, codificar: codificar, decodificar: decodificar, ordemAtual: ordemAtual, alternarTema: alternarTema, renderTopo: renderTopo, renderRodape: renderRodape };
+  window.AR = { tamborCelular: tamborCelular, parearCelular: parearCelular, iconeCapa: iconeCapa, janelaMostrar: janelaMostrar, janelaEsconder: janelaEsconder, pic: pic, ROOT: ROOT, HOME: HOME, S: S, esc: esc, caminho: caminho, thumb: thumb, fmtData: fmtData, codificar: codificar, decodificar: decodificar, ordemAtual: ordemAtual, alternarTema: alternarTema, renderTopo: renderTopo, renderRodape: renderRodape };
 
   document.addEventListener('DOMContentLoaded', function () {
     renderTopo(document.body.getAttribute('data-sala'));

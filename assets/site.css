@@ -677,3 +677,29 @@ dialog.dlg[open] { display: flex; flex-direction: column; }
 @media (hover: none) {
   .pp:hover .pp-play, .peca:hover .pp-play { opacity: .8; transform: translate(-50%, -50%); transition: none; }
 }
+
+/* Menu da palavra no celular vira tambor (01/12/2026, pedido do Arthur): no meio da tela, sem caixa, a página desfocada
+   atrás e a frase nítida em cima. As opções acima e abaixo da do meio diminuem, apagam e desfocam (site.js, tamborCelular).
+   As duas linhas finas marcam a opção do meio. */
+@media (hover: none), (max-width: 599px) {
+  .hero .lista { top: var(--tambor-top, 40%); bottom: auto; height: 260px; box-sizing: border-box; padding: 104px 0; flex-wrap: nowrap; gap: 0;
+    overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none;
+    background: linear-gradient(rgba(231, 226, 216, .22), rgba(231, 226, 216, .22)) center 104px / calc(100% - 2 * var(--pad)) 1px no-repeat,
+                linear-gradient(rgba(231, 226, 216, .22), rgba(231, 226, 216, .22)) center 155px / calc(100% - 2 * var(--pad)) 1px no-repeat;
+    border: 0; transform: none; opacity: 0;
+    -webkit-mask: linear-gradient(transparent, #000 32%, #000 68%, transparent); mask: linear-gradient(transparent, #000 32%, #000 68%, transparent);
+    transition: opacity .25s ease, visibility 0s linear .25s; }
+  .hero .lista::-webkit-scrollbar { display: none; }
+  .hero.menu-aberto .lista { opacity: 1; transform: none; transition: opacity .25s ease; }
+  .hero .lista .tema-item, .hero .lista button.tema-item, .hero .lista .lista-fim .tema-item { flex: none; height: 52px; width: 100%; padding: 0; border: 0; background: none;
+    display: flex; align-items: center; justify-content: center; text-align: center; white-space: nowrap; font-size: 26px;
+    color: var(--fg); scroll-snap-align: center; transition: color .15s; }
+  .hero.menu-aberto .lista .tema-item { transition: color .15s; transition-delay: 0s; }
+  .hero .lista .tema-item[aria-pressed="true"], .hero .lista a.tema-item[aria-current] { color: var(--fg); }
+  .hero .lista .tema-item.centro, .hero .lista .tema-item.centro:hover { color: var(--destaque); background: none; }
+  /* "home" (a frase volta para "da comunicação") fica sempre no tambor, em primeiro. */
+  .hero .lista .tudo-wrap[hidden] { display: contents !important; }
+  .hero .lista .tudo-wrap .tema-item { order: -1; }
+}
+/* Com o tambor, o fundo escurece mais, para as opções não brigarem com o texto desfocado atrás. */
+@media (hover: none), (max-width: 599px) { .veu { background: rgba(13, 27, 42, .72); } }
