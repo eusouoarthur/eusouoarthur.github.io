@@ -173,9 +173,13 @@
     var nos = [].slice.call(el.querySelectorAll('.pp'));
     nos.forEach(function (n) { n.style.gridRowEnd = 'auto'; });
     nos.forEach(function (n) { n.style.gridRowEnd = 'span ' + Math.ceil(n.getBoundingClientRect().height / 4); });
+    A.parearCelular(el, '.pp');
   }
   var esperaParede;
-  window.addEventListener('resize', function () { clearTimeout(esperaParede); esperaParede = setTimeout(medirParede, 120); });
+  // No celular a barra do navegador some e volta ao rolar e isso dispara "resize": só remede se a largura mudou
+  // (remedir a cada rolada travava a rolagem, 01/12/2026).
+  var largParede = innerWidth;
+  window.addEventListener('resize', function () { if (innerWidth === largParede) return; largParede = innerWidth; clearTimeout(esperaParede); esperaParede = setTimeout(medirParede, 120); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(medirParede);
   var trocaAtual = 0;
   function renderParede(tema, animar, subId) {
@@ -326,7 +330,8 @@
     rolo.style.setProperty('--rot', fim + 'deg');
     medir();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(medir);
-    window.addEventListener('resize', medir);
+    var largMedir = innerWidth;
+    window.addEventListener('resize', function () { if (innerWidth !== largMedir) { largMedir = innerWidth; medir(); } });
 
     // Menu: os temas que têm peças viram botões. O botão "tudo" só aparece quando há um tema escolhido.
     lista.innerHTML = temas.map(function (t) {

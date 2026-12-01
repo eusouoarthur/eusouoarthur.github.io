@@ -190,7 +190,7 @@
     if (!d) return '<img src="' + fallback + '" alt="" loading="lazy">';
     function srcset(ext) { return d[2].map(function (L) { return caminho(img.replace(/\.(jpg|png)$/, '.' + L + '.' + ext)) + ' ' + L + 'w'; }).join(', '); }
     return '<picture><source type="image/avif" srcset="' + srcset('avif') + '" sizes="' + sizes + '"><source type="image/webp" srcset="' + srcset('webp') + '" sizes="' + sizes + '">' +
-      '<img src="' + fallback + '" alt="" loading="lazy" width="' + d[0] + '" height="' + d[1] + '"></picture>';
+      '<img src="' + fallback + '" alt="" loading="lazy" decoding="async" width=""' + d[0] + '" height="' + d[1] + '"></picture>';
   }
   // Prévia ao passar o mouse (só computador).
   // Peça com imagens: janela ao lado folheando as páginas sozinha (1,2 s cada), com contador e a ficha.
@@ -327,6 +327,28 @@
   function playCentro(etq) {
     return '<span class="pp-play" role="img" aria-label="' + esc(etq) + '"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="rgba(0,0,0,.28)" stroke="#fff" stroke-width="2.5"/><path d="M26 20v24l19-12z" fill="#fff"/></svg></span>';
   }
+  // Celular (01/12/2026, pedido do Arthur): sem buraco embaixo da peça mais baixa de uma dupla.
+  // Duas peças de meia largura (quadrada e em pé) dividem a linha na proporção das capas: ficam da mesma altura, sem corte.
+  // Uma meia largura que sobraria sozinha sobe para fazer dupla com a próxima (order). No computador não faz nada.
+  var celular = window.matchMedia('(max-width: 599px)');
+  function parearCelular(grid, sel) {
+    var nos = [].slice.call(grid.querySelectorAll(sel));
+    nos.forEach(function (n) { n.style.removeProperty('--w'); n.style.order = ''; });
+    if (!celular.matches) return;
+    var espera = null;
+    nos.forEach(function (n, i) {
+      n.style.order = String(i * 2);
+      if (n.dataset.f !== 'q' && n.dataset.f !== 'v') return;
+      if (!espera) { espera = n; return; }
+      var ra = parseFloat(espera.style.getPropertyValue('--r')) || 1, rb = parseFloat(n.style.getPropertyValue('--r')) || 1;
+      if (espera.dataset.logo) ra = 1;
+      if (n.dataset.logo) rb = 1;
+      espera.style.setProperty('--w', 'calc((100% - 12px) * ' + (ra / (ra + rb)).toFixed(4) + ')');
+      n.style.setProperty('--w', 'calc((100% - 12px) * ' + (rb / (ra + rb)).toFixed(4) + ')');
+      n.style.order = String(parseInt(espera.style.order, 10) + 1);
+      espera = null;
+    });
+  }
   // HTML do ícone para a capa da peça: play grande no centro (um vídeo), pilha de quadros no canto (galerias) ou nada.
   function iconeCapa(p, img) {
     var etq = etiquetaDe(p, img), k = etq && iconeChave(etq);
@@ -334,7 +356,7 @@
     if (k === 'play') return playCentro(etq);
     return '<span class="pp-tag" role="img" aria-label="' + esc(etq) + '" title="' + esc(etq) + '">' + iconeDe(etq) + '</span>';
   }
-  window.AR = { iconeCapa: iconeCapa, janelaMostrar: janelaMostrar, janelaEsconder: janelaEsconder, pic: pic, ROOT: ROOT, HOME: HOME, S: S, esc: esc, caminho: caminho, thumb: thumb, fmtData: fmtData, codificar: codificar, decodificar: decodificar, ordemAtual: ordemAtual, alternarTema: alternarTema, renderTopo: renderTopo, renderRodape: renderRodape };
+  window.AR = { parearCelular: parearCelular, iconeCapa: iconeCapa, janelaMostrar: janelaMostrar, janelaEsconder: janelaEsconder, pic: pic, ROOT: ROOT, HOME: HOME, S: S, esc: esc, caminho: caminho, thumb: thumb, fmtData: fmtData, codificar: codificar, decodificar: decodificar, ordemAtual: ordemAtual, alternarTema: alternarTema, renderTopo: renderTopo, renderRodape: renderRodape };
 
   document.addEventListener('DOMContentLoaded', function () {
     renderTopo(document.body.getAttribute('data-sala'));

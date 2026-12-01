@@ -660,3 +660,20 @@ dialog.dlg[open] { display: flex; flex-direction: column; }
 }
 /* Sem a barra de cima, o texto da janela não precisa mais descer 50px ao rolar. */
 @media (min-width: 860px) { .dlg-info { top: 0; } }
+
+/* Celular (01/12/2026, pedidos do Arthur no iPhone). */
+@media (max-width: 599px) {
+  /* "e cuido" desce para a linha de "da comunicação": Oi! Eu sou o / Arthur Ramos, / e cuido da comunicação */
+  .cuido { font-size: clamp(25px, 7.2vw, 34px); }
+  .cuido .quebra::before { content: "\A"; white-space: pre; }
+  /* Grade em fileiras: peça deitada ocupa a linha; duas meias larguras dividem a linha na proporção das capas
+     (mesma altura, sem buraco embaixo). A largura de cada uma vem de AR.parearCelular (site.js). */
+  .parede, .pecas.mosaico { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 12px; }
+  .parede .pp, .mosaico .peca { width: var(--w, 100%); flex: none; }
+  .parede .pp[data-f="q"]:not([style*="--w"]), .parede .pp[data-f="v"]:not([style*="--w"]),
+  .mosaico .peca[data-f="q"]:not([style*="--w"]), .mosaico .peca[data-f="v"]:not([style*="--w"]) { width: calc((100% - 12px) / 2); }
+}
+/* Toque: sem efeito de passar o mouse (no iPhone o hover "gruda" no cartão tocado ao rolar). */
+@media (hover: none) {
+  .pp:hover .pp-play, .peca:hover .pp-play { opacity: .8; transform: translate(-50%, -50%); transition: none; }
+}
