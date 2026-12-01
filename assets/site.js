@@ -171,6 +171,9 @@
     pe.className = 'menu-pe';
     [].forEach.call(lista.querySelectorAll('.lista-fim a.tema-item'), function (a) { pe.appendChild(a.cloneNode(true)); });
     hero.appendChild(pe);
+    var faixa = document.createElement('div');
+    faixa.className = 'tambor-faixa';
+    hero.appendChild(faixa);
     return {
       abrir: function (inicial) {
         if (!tamborCel.matches) return;

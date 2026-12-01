@@ -669,9 +669,9 @@ dialog.dlg[open] { display: flex; flex-direction: column; }
   /* Grade em fileiras: peça deitada ocupa a linha; duas meias larguras dividem a linha na proporção das capas
      (mesma altura, sem buraco embaixo). A largura de cada uma vem de AR.parearCelular (site.js). */
   .parede, .pecas.mosaico { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 12px; }
-  .parede .pp, .mosaico .peca { width: var(--w, 100%); flex: none; }
+  .parede .pp, .pecas.mosaico > .peca { width: var(--w, 100%); flex: none; }
   .parede .pp[data-f="q"]:not([style*="--w"]), .parede .pp[data-f="v"]:not([style*="--w"]),
-  .mosaico .peca[data-f="q"]:not([style*="--w"]), .mosaico .peca[data-f="v"]:not([style*="--w"]) { width: calc((100% - 12px) / 2); }
+  .pecas.mosaico > .peca[data-f="q"]:not([style*="--w"]), .pecas.mosaico > .peca[data-f="v"]:not([style*="--w"]) { width: calc((100% - 12px) / 2); }
 }
 /* Toque: sem efeito de passar o mouse (no iPhone o hover "gruda" no cartão tocado ao rolar). */
 @media (hover: none) {
@@ -684,8 +684,7 @@ dialog.dlg[open] { display: flex; flex-direction: column; }
 @media (hover: none), (max-width: 599px) {
   .hero .lista { top: var(--tambor-top, 40%); bottom: auto; height: 260px; box-sizing: border-box; padding: 104px 0; flex-wrap: nowrap; gap: 0;
     overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none;
-    background: linear-gradient(rgba(231, 226, 216, .22), rgba(231, 226, 216, .22)) center 104px / calc(100% - 2 * var(--pad)) 1px no-repeat,
-                linear-gradient(rgba(231, 226, 216, .22), rgba(231, 226, 216, .22)) center 155px / calc(100% - 2 * var(--pad)) 1px no-repeat;
+    background: none;
     border: 0; transform: none; opacity: 0;
     -webkit-mask: linear-gradient(transparent, #000 32%, #000 68%, transparent); mask: linear-gradient(transparent, #000 32%, #000 68%, transparent);
     transition: opacity .25s ease, visibility 0s linear .25s; }
@@ -719,4 +718,12 @@ dialog.dlg[open] { display: flex; flex-direction: column; }
   .hero.menu-aberto .menu-pe { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .25s ease; }
   .menu-pe a { font-family: var(--titulo); font-size: 22px; font-weight: 600; letter-spacing: -.01em; color: var(--fg); text-decoration: none; padding: 10px 24px; }
   .menu-pe a[aria-current] { color: var(--destaque); }
+}
+
+/* As duas linhas finas da opção do meio do tambor (elemento próprio, criado em site.js). */
+.tambor-faixa { display: none; }
+@media (hover: none), (max-width: 599px) {
+  .tambor-faixa { display: block; position: fixed; z-index: 32; left: var(--pad); right: var(--pad); top: calc(var(--tambor-top, 40%) + 104px); height: 52px; box-sizing: border-box;
+    border-top: 1px solid rgba(231, 226, 216, .22); border-bottom: 1px solid rgba(231, 226, 216, .22); pointer-events: none; opacity: 0; transition: opacity .25s ease; }
+  .hero.menu-aberto .tambor-faixa { opacity: 1; }
 }
