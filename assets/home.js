@@ -456,16 +456,19 @@
       }
     });
     lista.addEventListener('pointerover', function (e) {
+      if (A.tamborCel.matches) return; // no celular o tambor gira a frase (01/12/2026)
       var b = e.target.closest('button[data-tema]');
       if (b && aberto && mouse(e)) girarPara(posDe(b.dataset.tema || null));
     });
     // Saiu de cima das opções sem escolher: o rolo volta para a categoria que estava.
     lista.addEventListener('pointerout', function (e) {
+      if (A.tamborCel.matches) return; // no celular o tambor gira a frase (01/12/2026)
       if (!mouse(e) || !e.target.closest('button[data-tema]')) return;
       var para = e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('button[data-tema]');
       if (!para && pos !== posDe(sel)) girarPara(posDe(sel));
     });
     lista.addEventListener('focusin', function (e) {
+      if (A.tamborCel.matches) return; // no celular o tambor gira a frase (01/12/2026)
       var b = e.target.closest('button[data-tema]');
       if (b && aberto) girarPara(posDe(b.dataset.tema || null));
     });

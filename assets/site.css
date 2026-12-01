@@ -738,3 +738,18 @@ dialog.dlg[open] { display: flex; flex-direction: column; }
   /* Enquanto o tambor gira, a palavra da frase acompanha o dedo, sem a animação própria. */
   .hero.sincro .tambor-rolo, .hero.sincro .tambor { transition: none !important; }
 }
+/* Opção comprida no tambor (01/12/2026, pedido do Arthur): "automação de processos" quebra em duas linhas.
+   A opção cresce em altura e as duas linhas finas do meio acompanham (--faixa-alt, site.js). */
+@media (hover: none), (max-width: 599px) {
+  .hero .lista .tema-item, .hero .lista button.tema-item, .hero .lista .lista-fim .tema-item {
+    height: auto; min-height: 52px; white-space: normal; line-height: 1.05; padding: 6px var(--pad); box-sizing: border-box; text-wrap: balance; }
+  .tambor-faixa { height: var(--faixa-alt, 52px); top: calc(var(--tambor-top, 40%) + var(--tambor-alt, 260px) / 2 - var(--faixa-alt, 52px) / 2); }
+}
+@media (hover: none), (max-width: 599px) {
+  /* Largura máxima de 10em: só "automação de processos" passa disso e quebra em "automação de / processos". */
+  .hero .lista .tema-item, .hero .lista button.tema-item { width: min(100%, 10em); margin-inline: auto; padding-inline: 0; }
+  /* Só a opção do meio fica vermelha (o toque deixava a opção tocada vermelha também). */
+  .hero .lista .tema-item:not(.centro):hover, .hero .lista .tema-item:not(.centro):focus-visible,
+  .hero .lista button.tema-item:not(.centro)[aria-pressed="true"] { color: var(--fg); background: none; }
+  .hero .lista button.tema-item.centro { color: var(--destaque); }
+}

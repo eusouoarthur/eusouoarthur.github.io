@@ -169,6 +169,7 @@
         centro = c;
         if (c) { c.classList.add('centro'); if (opts.aoCentro) opts.aoCentro(c); }
       }
+      if (c) hero.style.setProperty('--faixa-alt', Math.max(ALT, c.offsetHeight) + 'px');
     }
     lista.addEventListener('scroll', function () { if (tamborCel.matches && !pinta) pinta = requestAnimationFrame(pintar); }, { passive: true });
     // Tocar fora do meio só gira até a opção; o clique não segue.
@@ -274,8 +275,9 @@
     hero.addEventListener('pointerenter', function (e) { if (mouse(e)) abrir(); });
     hero.addEventListener('pointerleave', function (e) { if (mouse(e)) { clearTimeout(espera); espera = setTimeout(fechar, 220); } });
     palavra.addEventListener('click', function (e) { if (aberto && e.pointerType !== 'mouse') fechar(); else abrir(); });
-    lista.addEventListener('pointerover', function (e) { var a = e.target.closest('a[data-frase]'); if (a && mouse(e)) girarPara(idxDaFrase(a.dataset.frase)); });
-    lista.addEventListener('pointerout', function (e) { var para = e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('a[data-frase]'); if (!para && pos !== original) girarPara(original); });
+    // No tambor do celular quem gira a frase é o próprio tambor (passar o mouse ou focar não pode puxar a palavra, 01/12/2026).
+    lista.addEventListener('pointerover', function (e) { if (tamborCel.matches) return; var a = e.target.closest('a[data-frase]'); if (a && mouse(e)) girarPara(idxDaFrase(a.dataset.frase)); });
+    lista.addEventListener('pointerout', function (e) { if (tamborCel.matches) return; var para = e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('a[data-frase]'); if (!para && pos !== original) girarPara(original); });
     palavra.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); var a = lista.querySelector('a'); if (a) a.focus(); } });
     veu.addEventListener('click', fechar);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && aberto) { fechar(); palavra.focus(); } });
@@ -460,7 +462,7 @@
     if (k === 'play') return playCentro(etq);
     return '<span class="pp-tag" role="img" aria-label="' + esc(etq) + '" title="' + esc(etq) + '">' + iconeDe(etq) + '</span>';
   }
-  window.AR = { tamborCelular: tamborCelular, parearCelular: parearCelular, iconeCapa: iconeCapa, janelaMostrar: janelaMostrar, janelaEsconder: janelaEsconder, pic: pic, ROOT: ROOT, HOME: HOME, S: S, esc: esc, caminho: caminho, thumb: thumb, fmtData: fmtData, codificar: codificar, decodificar: decodificar, ordemAtual: ordemAtual, alternarTema: alternarTema, renderTopo: renderTopo, renderRodape: renderRodape };
+  window.AR = { tamborCel: tamborCel, tamborCelular: tamborCelular, parearCelular: parearCelular, iconeCapa: iconeCapa, janelaMostrar: janelaMostrar, janelaEsconder: janelaEsconder, pic: pic, ROOT: ROOT, HOME: HOME, S: S, esc: esc, caminho: caminho, thumb: thumb, fmtData: fmtData, codificar: codificar, decodificar: decodificar, ordemAtual: ordemAtual, alternarTema: alternarTema, renderTopo: renderTopo, renderRodape: renderRodape };
 
   document.addEventListener('DOMContentLoaded', function () {
     renderTopo(document.body.getAttribute('data-sala'));
