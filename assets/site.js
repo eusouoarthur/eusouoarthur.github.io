@@ -129,33 +129,51 @@
       // "Saiba mais sobre mim" saiu (pedido do Arthur, 27/11/2026): "sobre mim" já está no menu.
       '<nav class="lista" id="menu-cuido" aria-label="O que eu cuido">' + itens + '</nav></section>';
   }
-  // Menu da palavra no celular (01/12/2026, pedido do Arthur): tambor no estilo do iOS, no meio da tela, sem caixa.
-  // A frase fica nítida em cima; a opção do meio do tambor já troca a palavra vermelha da frase.
+  // Menu da palavra no celular (01/12/2026, pedido do Arthur): tambor no estilo do iOS, sem caixa, ocupando o meio
+  // da tela entre a frase e o "sobre mim". As opções ficam num cilindro: as de cima e de baixo inclinam e apagam aos poucos.
+  // A palavra da frase gira junto, no mesmo passo do dedo (opts.aoGirar recebe as duas opções em volta do meio e a fração).
   // Tocar na opção do meio escolhe; tocar em outra gira o tambor até ela. Vale na home e nas outras páginas.
   var tamborCel = window.matchMedia('(hover: none), (max-width: 599px)');
-  function tamborCelular(hero, lista, aoCentro) {
-    var ALT = 52, centro = null, pinta = 0;
-    function itens() { return [].filter.call(lista.querySelectorAll('.tema-item'), function (n) { return n.offsetParent; }); }
+  function tamborCelular(hero, lista, opts) {
+    var ALT = 52, PASSO = 20, R = ALT / (PASSO * Math.PI / 180), centro = null, pinta = 0;
+    function itens() {
+      return [].filter.call(lista.querySelectorAll('.tema-item'), function (n) { return n.offsetParent; })
+        .sort(function (a, b) { return a.offsetTop - b.offsetTop; });
+    }
+    function meio() { return lista.scrollTop + lista.clientHeight / 2; }
+    function cy(n) { return n.offsetTop + n.offsetHeight / 2; }
     function doMeio() {
-      var m = lista.scrollTop + lista.clientHeight / 2, melhor = null, dm = 1e9;
-      itens().forEach(function (n) { var d = Math.abs(n.offsetTop + n.offsetHeight / 2 - m); if (d < dm) { dm = d; melhor = n; } });
+      var m = meio(), melhor = null, dm = 1e9;
+      itens().forEach(function (n) { var d = Math.abs(cy(n) - m); if (d < dm) { dm = d; melhor = n; } });
       return melhor;
     }
     function pintar() {
       pinta = 0;
-      var m = lista.scrollTop + lista.clientHeight / 2;
-      itens().forEach(function (n) {
-        var d = (n.offsetTop + n.offsetHeight / 2 - m) / ALT, a = Math.min(Math.abs(d), 3);
-        n.style.transform = 'perspective(500px) rotateX(' + (-d * 22).toFixed(1) + 'deg) scale(' + (1 - a * 0.12).toFixed(3) + ')';
-        n.style.opacity = String(Math.max(0, 1 - a * 0.32).toFixed(2));
-        n.style.filter = a > 0.15 ? 'blur(' + (a * 1.6).toFixed(1) + 'px)' : '';
+      var m = meio(), ns = itens();
+      ns.forEach(function (n) {
+        var d = (cy(n) - m) / ALT, th = Math.max(-88, Math.min(88, d * PASSO)), rad = th * Math.PI / 180;
+        n.style.transform = 'perspective(600px) translateY(' + (R * Math.sin(rad) - d * ALT).toFixed(1) + 'px) rotateX(' + (-th).toFixed(1) + 'deg)';
+        n.style.opacity = Math.abs(d * PASSO) >= 88 ? '0' : (0.3 + 0.7 * Math.cos(rad)).toFixed(2);
+        n.style.filter = Math.abs(d) > 0.3 ? 'blur(' + Math.min(2, Math.abs(d) * 0.5).toFixed(1) + 'px)' : '';
       });
+      // As duas opções em volta do meio e quanto já se passou de uma para a outra (0 a 1).
+      var a = ns[0], b = null, t = 0;
+      for (var k = 0; k < ns.length; k++) {
+        if (cy(ns[k]) <= m) { a = ns[k]; b = ns[k + 1] || null; }
+      }
+      if (b) t = Math.max(0, Math.min(1, (m - cy(a)) / (cy(b) - cy(a))));
+      // Perto de uma opção a frase já fica parada nela: o tambor às vezes para um instante um pouco fora do meio antes
+      // de encaixar (rodinha do mouse, dedo solto devagar) e a palavra parecia ir para o lugar errado e voltar (01/12/2026).
+      t = Math.max(0, Math.min(1, (t - 0.2) / 0.6));
+      t = t * t * (3 - 2 * t);
+      if (opts.aoGirar) opts.aoGirar(a, b, t);
       var c = doMeio();
       if (c !== centro) {
         if (centro) centro.classList.remove('centro');
         centro = c;
-        if (c) { c.classList.add('centro'); aoCentro(c); }
+        if (c) { c.classList.add('centro'); if (opts.aoCentro) opts.aoCentro(c); }
       }
+      if (c) hero.style.setProperty('--faixa-alt', Math.max(ALT, c.offsetHeight) + 'px');
     }
     lista.addEventListener('scroll', function () { if (tamborCel.matches && !pinta) pinta = requestAnimationFrame(pintar); }, { passive: true });
     // Tocar fora do meio só gira até a opção; o clique não segue.
@@ -164,8 +182,14 @@
       var n = e.target.closest('.tema-item');
       if (!n || n === doMeio()) return;
       e.preventDefault(); e.stopImmediatePropagation();
-      lista.scrollTo({ top: n.offsetTop + n.offsetHeight / 2 - lista.clientHeight / 2, behavior: 'smooth' });
+      lista.scrollTo({ top: cy(n) - lista.clientHeight / 2, behavior: 'smooth' });
     }, true);
+    // Tocar fora das opções (no vazio do tambor, na frase fora da palavra, no fundo) fecha o menu (01/12/2026).
+    document.addEventListener('click', function (e) {
+      if (!tamborCel.matches || !hero.classList.contains('menu-aberto') || !opts.fechar) return;
+      if (e.target.closest('.tema-item, .tambor, .menu-pe a')) return;
+      opts.fechar();
+    });
     // "sobre mim" (e "home", fora da home) ficam fixos no pé da tela, centralizados, fora do tambor (01/12/2026).
     var pe = document.createElement('div');
     pe.className = 'menu-pe';
@@ -177,19 +201,28 @@
     return {
       abrir: function (inicial) {
         if (!tamborCel.matches) return;
-        var cuido = hero.querySelector('.cuido'), b = cuido.getBoundingClientRect().bottom;
-        hero.style.setProperty('--tambor-top', Math.max(16, Math.min(b + 28, innerHeight - 260 - pe.offsetHeight - 40)) + 'px');
+        // O tambor ocupa o espaço entre o fim da frase e o "sobre mim".
+        var topo = hero.querySelector('.cuido').getBoundingClientRect().bottom + 16;
+        var fundo = pe.getBoundingClientRect().top - 16;
+        var alt = Math.max(220, fundo - topo);
+        if (topo + alt > innerHeight) topo = Math.max(8, innerHeight - alt);
+        hero.style.setProperty('--tambor-top', topo.toFixed(0) + 'px');
+        hero.style.setProperty('--tambor-alt', alt.toFixed(0) + 'px');
+        hero.classList.add('sincro');
         centro = null;
         requestAnimationFrame(function () {
           var n = inicial && inicial.offsetParent ? inicial : itens()[0];
-          if (n) lista.scrollTop = n.offsetTop + n.offsetHeight / 2 - lista.clientHeight / 2;
+          if (n) lista.scrollTop = cy(n) - lista.clientHeight / 2;
           pintar();
         });
       },
       limpar: function () {
+        hero.classList.remove('sincro');
         itens().forEach(function (n) { n.style.transform = n.style.opacity = n.style.filter = ''; n.classList.remove('centro'); });
         centro = null;
-      }
+      },
+      // Chamado no fechar, antes de a palavra voltar: devolve a transição suave ao rolo da frase.
+      soltar: function () { hero.classList.remove('sincro'); }
     };
   }
   function ligarCabecalhoFrase(el) {
@@ -218,7 +251,22 @@
     requestAnimationFrame(function () { requestAnimationFrame(function () { rolo.classList.add('suave'); }); });
     var veu = document.createElement('div'); veu.className = 'veu'; document.body.appendChild(veu);
     var aberto = false, espera = null, esperaVeu = null;
-    var cel = tamborCelular(hero, lista, function (a) { if (a.dataset.frase) girarPara(idxDaFrase(a.dataset.frase)); });
+    // Celular: a palavra da frase gira junto com o tambor, no mesmo passo (01/12/2026).
+    function alvo(i, ref) { return ref + ((i * ang - ref) % 360 + 540) % 360 - 180; }
+    function girarEntre(i, j, t) {
+      var rA = alvo(i, rot), rB = j == null ? rA : alvo(j, rA);
+      rot = rA + (rB - rA) * t; pos = (j == null || t < 0.5) ? i : j;
+      rolo.style.setProperty('--rot', rot + 'deg');
+      var wa = lis[i].offsetWidth, wb = j == null ? wa : lis[j].offsetWidth;
+      palavra.style.width = 'calc(' + (wa + (wb - wa) * t).toFixed(1) + 'px + .14em)';
+      lis.forEach(function (li, k) { li.classList.toggle('atual', k === pos); });
+    }
+    function idxDe(n) { return n && n.dataset.frase ? idxDaFrase(n.dataset.frase) : null; }
+    var cel = tamborCelular(hero, lista, { fechar: function () { fechar(); }, aoGirar: function (a, b, t) {
+      var i = idxDe(a), j = idxDe(b);
+      if (i == null) { if (j == null) return; i = j; j = null; t = 0; }
+      girarEntre(i, j, t);
+    } });
     function abrir() {
       clearTimeout(espera); if (aberto) return; aberto = true;
       cel.abrir(lista.querySelector('a[aria-current]'));
@@ -228,7 +276,8 @@
     function fechar() {
       clearTimeout(espera); if (!aberto) return; aberto = false;
       hero.classList.remove('menu-aberto'); document.body.classList.add('veu-saindo'); document.body.classList.remove('com-veu');
-      palavra.setAttribute('aria-expanded', 'false'); if (pos !== original) girarPara(original);
+      cel.soltar();
+      palavra.setAttribute('aria-expanded', 'false'); girarPara(original);
       setTimeout(cel.limpar, 260);
       esperaVeu = setTimeout(function () { document.body.classList.remove('veu-saindo'); }, 480);
     }
@@ -236,8 +285,9 @@
     hero.addEventListener('pointerenter', function (e) { if (mouse(e)) abrir(); });
     hero.addEventListener('pointerleave', function (e) { if (mouse(e)) { clearTimeout(espera); espera = setTimeout(fechar, 220); } });
     palavra.addEventListener('click', function (e) { if (aberto && e.pointerType !== 'mouse') fechar(); else abrir(); });
-    lista.addEventListener('pointerover', function (e) { var a = e.target.closest('a[data-frase]'); if (a && mouse(e)) girarPara(idxDaFrase(a.dataset.frase)); });
-    lista.addEventListener('pointerout', function (e) { var para = e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('a[data-frase]'); if (!para && pos !== original) girarPara(original); });
+    // No tambor do celular quem gira a frase é o próprio tambor (passar o mouse ou focar não pode puxar a palavra, 01/12/2026).
+    lista.addEventListener('pointerover', function (e) { if (tamborCel.matches) return; var a = e.target.closest('a[data-frase]'); if (a && mouse(e)) girarPara(idxDaFrase(a.dataset.frase)); });
+    lista.addEventListener('pointerout', function (e) { if (tamborCel.matches) return; var para = e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('a[data-frase]'); if (!para && pos !== original) girarPara(original); });
     palavra.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); var a = lista.querySelector('a'); if (a) a.focus(); } });
     veu.addEventListener('click', fechar);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && aberto) { fechar(); palavra.focus(); } });
@@ -422,7 +472,7 @@
     if (k === 'play') return playCentro(etq);
     return '<span class="pp-tag" role="img" aria-label="' + esc(etq) + '" title="' + esc(etq) + '">' + iconeDe(etq) + '</span>';
   }
-  window.AR = { tamborCelular: tamborCelular, parearCelular: parearCelular, iconeCapa: iconeCapa, janelaMostrar: janelaMostrar, janelaEsconder: janelaEsconder, pic: pic, ROOT: ROOT, HOME: HOME, S: S, esc: esc, caminho: caminho, thumb: thumb, fmtData: fmtData, codificar: codificar, decodificar: decodificar, ordemAtual: ordemAtual, alternarTema: alternarTema, renderTopo: renderTopo, renderRodape: renderRodape };
+  window.AR = { tamborCel: tamborCel, tamborCelular: tamborCelular, parearCelular: parearCelular, iconeCapa: iconeCapa, janelaMostrar: janelaMostrar, janelaEsconder: janelaEsconder, pic: pic, ROOT: ROOT, HOME: HOME, S: S, esc: esc, caminho: caminho, thumb: thumb, fmtData: fmtData, codificar: codificar, decodificar: decodificar, ordemAtual: ordemAtual, alternarTema: alternarTema, renderTopo: renderTopo, renderRodape: renderRodape };
 
   document.addEventListener('DOMContentLoaded', function () {
     renderTopo(document.body.getAttribute('data-sala'));
