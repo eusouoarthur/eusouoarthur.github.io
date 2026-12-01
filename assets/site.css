@@ -727,3 +727,14 @@ dialog.dlg[open] { display: flex; flex-direction: column; }
     border-top: 1px solid rgba(231, 226, 216, .22); border-bottom: 1px solid rgba(231, 226, 216, .22); pointer-events: none; opacity: 0; transition: opacity .25s ease; }
   .hero.menu-aberto .tambor-faixa { opacity: 1; }
 }
+
+/* Tambor do celular ocupando o meio da tela (01/12/2026, pedido do Arthur): vai do fim da frase até o "sobre mim"
+   (--tambor-top e --tambor-alt vêm de site.js). O cilindro é desenhado em site.js; aqui só um esmaecer leve nas pontas. */
+@media (hover: none), (max-width: 599px) {
+  .hero .lista { height: var(--tambor-alt, 260px); padding: calc(var(--tambor-alt, 260px) / 2 - 26px) 0;
+    -webkit-mask: linear-gradient(transparent, #000 14%, #000 86%, transparent); mask: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
+  .hero .lista .tema-item, .hero .lista button.tema-item, .hero .lista .lista-fim .tema-item { font-size: 27px; backface-visibility: hidden; }
+  .tambor-faixa { top: calc(var(--tambor-top, 40%) + var(--tambor-alt, 260px) / 2 - 26px); }
+  /* Enquanto o tambor gira, a palavra da frase acompanha o dedo, sem a animação própria. */
+  .hero.sincro .tambor-rolo, .hero.sincro .tambor { transition: none !important; }
+}

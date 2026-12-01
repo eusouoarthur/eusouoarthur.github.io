@@ -308,11 +308,12 @@
       ajustar();
     }
     // A palavra à mostra tem que caber na largura: se não couber, a letra diminui só o necessário.
-    function ajustar() {
+    function ajustar(mix) {
       var fs = parseFloat(getComputedStyle(cuido).fontSize) || 16;
       var cabe = hero.clientWidth / fs - 0.1;
       // FOLGA: a janela tem .04em de margem de cada lado e a última letra pode passar um pouco da caixa (senão corta).
-      var FOLGA = 0.14, lw = (larg[pos] || 0) + FOLGA;
+      // mix: no meio do giro do tambor do celular, a largura fica entre a das duas palavras.
+      var FOLGA = 0.14, lw = (mix ? larg[mix.a] + (larg[mix.b] - larg[mix.a]) * mix.t : (larg[pos] || 0)) + FOLGA;
       // .44em = a setinha que fica depois da palavra (site.css, .cuido .tambor::after): tem que caber também.
       var k = Math.min(1, cabe / (lw + 0.44));
       tamborEl.style.fontSize = k.toFixed(3) + 'em';
@@ -387,7 +388,20 @@
     tamborEl.setAttribute('aria-expanded', 'false');
     var aberto = false, esperaFechar = null, esperaVeu = null;
     function posDe(id) { var k = -1; temas.forEach(function (t, i) { if (t.id === id) k = i; }); return k < 0 ? N - 1 : N - 2 - k; }
-    var cel = A.tamborCelular(hero, lista, function (b) { if (b.matches('button[data-tema]')) girarPara(posDe(b.dataset.tema || null)); });
+    // Celular: a palavra da frase gira junto com o tambor, no mesmo passo (01/12/2026).
+    function alvo(i, ref) { return ref + ((i * ang - ref) % 360 + 540) % 360 - 180; }
+    function girarEntre(i, j, t) {
+      var rA = alvo(i, rot), rB = j == null ? rA : alvo(j, rA);
+      rot = rA + (rB - rA) * t; pos = (j == null || t < 0.5) ? i : j;
+      rolo.style.setProperty('--rot', rot + 'deg');
+      ajustar(j == null ? null : { a: i, b: j, t: t });
+    }
+    function posItem(n) { return n && n.matches('button[data-tema]') ? posDe(n.dataset.tema || null) : null; }
+    var cel = A.tamborCelular(hero, lista, { aoGirar: function (a, b, t) {
+      var i = posItem(a), j = posItem(b);
+      if (i == null) { if (j == null) return; i = j; j = null; t = 0; }
+      girarEntre(i, j, t);
+    } });
     function abrirMenu() {
       clearTimeout(esperaFechar);
       if (aberto || hero.classList.contains('animando')) return;
@@ -410,7 +424,8 @@
       clearTimeout(esperaVeu);
       esperaVeu = setTimeout(function () { document.body.classList.remove('veu-saindo'); }, 480);
       tamborEl.setAttribute('aria-expanded', 'false');
-      if (pos !== posDe(sel)) girarPara(posDe(sel));
+      cel.soltar();
+      girarPara(posDe(sel));
       setTimeout(cel.limpar, 260);
     }
     function fecharDepois() { clearTimeout(esperaFechar); esperaFechar = setTimeout(fecharMenu, 220); }
