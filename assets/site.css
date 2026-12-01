@@ -703,3 +703,20 @@ dialog.dlg[open] { display: flex; flex-direction: column; }
 }
 /* Com o tambor, o fundo escurece mais, para as opções não brigarem com o texto desfocado atrás. */
 @media (hover: none), (max-width: 599px) { .veu { background: rgba(13, 27, 42, .72); } }
+
+/* Celular (01/12/2026): a frase sempre em 3 linhas. A letra acompanha a largura da tela para "e cuido" + a palavra mais
+   longa ("das redes sociais", 11,6em com a setinha) caberem na terceira linha. Mesmo tamanho na frase toda. */
+@media (max-width: 599px) {
+  .cuido, .hero-topo .cuido { font-size: min(34px, calc((100vw - 2 * var(--pad)) / 11.8)); }
+}
+/* "sobre mim" e "home" fora do tambor: fixos no pé da tela, centralizados, só com o menu aberto. */
+.menu-pe { display: none; }
+@media (hover: none), (max-width: 599px) {
+  .hero .lista .lista-fim a.tema-item { display: none; }
+  .menu-pe { display: flex; flex-direction: column; align-items: center; gap: 4px; position: fixed; left: 0; right: 0; z-index: 32;
+    bottom: calc(28px + env(safe-area-inset-bottom)); opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity .25s ease, visibility 0s linear .25s; }
+  .hero.menu-aberto .menu-pe { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .25s ease; }
+  .menu-pe a { font-family: var(--titulo); font-size: 22px; font-weight: 600; letter-spacing: -.01em; color: var(--fg); text-decoration: none; padding: 10px 24px; }
+  .menu-pe a[aria-current] { color: var(--destaque); }
+}

@@ -166,11 +166,16 @@
       e.preventDefault(); e.stopImmediatePropagation();
       lista.scrollTo({ top: n.offsetTop + n.offsetHeight / 2 - lista.clientHeight / 2, behavior: 'smooth' });
     }, true);
+    // "sobre mim" (e "home", fora da home) ficam fixos no pé da tela, centralizados, fora do tambor (01/12/2026).
+    var pe = document.createElement('div');
+    pe.className = 'menu-pe';
+    [].forEach.call(lista.querySelectorAll('.lista-fim a.tema-item'), function (a) { pe.appendChild(a.cloneNode(true)); });
+    hero.appendChild(pe);
     return {
       abrir: function (inicial) {
         if (!tamborCel.matches) return;
         var cuido = hero.querySelector('.cuido'), b = cuido.getBoundingClientRect().bottom;
-        hero.style.setProperty('--tambor-top', Math.max(16, Math.min(b + 28, innerHeight - 300)) + 'px');
+        hero.style.setProperty('--tambor-top', Math.max(16, Math.min(b + 28, innerHeight - 260 - pe.offsetHeight - 40)) + 'px');
         centro = null;
         requestAnimationFrame(function () {
           var n = inicial && inicial.offsetParent ? inicial : itens()[0];
