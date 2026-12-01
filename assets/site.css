@@ -753,3 +753,8 @@ dialog.dlg[open] { display: flex; flex-direction: column; }
   .hero .lista button.tema-item:not(.centro)[aria-pressed="true"] { color: var(--fg); background: none; }
   .hero .lista button.tema-item.centro { color: var(--destaque); }
 }
+/* Tambor só gira na vertical (01/12/2026, pedido do Arthur): no iPhone dava para arrastar para os lados. */
+@media (hover: none), (max-width: 599px) {
+  .hero .lista { overflow-x: hidden; overscroll-behavior: contain; touch-action: pan-y; }
+  .hero.menu-aberto .menu-pe, .tambor-faixa { touch-action: none; }
+}
