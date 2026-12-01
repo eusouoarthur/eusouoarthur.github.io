@@ -173,9 +173,13 @@
     var nos = [].slice.call(el.querySelectorAll('.pp'));
     nos.forEach(function (n) { n.style.gridRowEnd = 'auto'; });
     nos.forEach(function (n) { n.style.gridRowEnd = 'span ' + Math.ceil(n.getBoundingClientRect().height / 4); });
+    A.parearCelular(el, '.pp');
   }
   var esperaParede;
-  window.addEventListener('resize', function () { clearTimeout(esperaParede); esperaParede = setTimeout(medirParede, 120); });
+  // No celular a barra do navegador some e volta ao rolar e isso dispara "resize": só remede se a largura mudou
+  // (remedir a cada rolada travava a rolagem, 01/12/2026).
+  var largParede = innerWidth;
+  window.addEventListener('resize', function () { if (innerWidth === largParede) return; largParede = innerWidth; clearTimeout(esperaParede); esperaParede = setTimeout(medirParede, 120); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(medirParede);
   var trocaAtual = 0;
   function renderParede(tema, animar, subId) {
@@ -326,7 +330,8 @@
     rolo.style.setProperty('--rot', fim + 'deg');
     medir();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(medir);
-    window.addEventListener('resize', medir);
+    var largMedir = innerWidth;
+    window.addEventListener('resize', function () { if (innerWidth !== largMedir) { largMedir = innerWidth; medir(); } });
 
     // Menu: os temas que têm peças viram botões. O botão "tudo" só aparece quando há um tema escolhido.
     lista.innerHTML = temas.map(function (t) {
@@ -382,10 +387,12 @@
     tamborEl.setAttribute('aria-expanded', 'false');
     var aberto = false, esperaFechar = null, esperaVeu = null;
     function posDe(id) { var k = -1; temas.forEach(function (t, i) { if (t.id === id) k = i; }); return k < 0 ? N - 1 : N - 2 - k; }
+    var cel = A.tamborCelular(hero, lista, function (b) { if (b.matches('button[data-tema]')) girarPara(posDe(b.dataset.tema || null)); });
     function abrirMenu() {
       clearTimeout(esperaFechar);
       if (aberto || hero.classList.contains('animando')) return;
       aberto = true;
+      cel.abrir(lista.querySelector('button[aria-pressed="true"]') || lista.querySelector('button[data-tema=""]'));
       clearTimeout(esperaVeu);
       document.body.classList.remove('veu-saindo');
       hero.classList.add('menu-aberto');
@@ -404,6 +411,7 @@
       esperaVeu = setTimeout(function () { document.body.classList.remove('veu-saindo'); }, 480);
       tamborEl.setAttribute('aria-expanded', 'false');
       if (pos !== posDe(sel)) girarPara(posDe(sel));
+      setTimeout(cel.limpar, 260);
     }
     function fecharDepois() { clearTimeout(esperaFechar); esperaFechar = setTimeout(fecharMenu, 220); }
     var mouse = function (e) { return e.pointerType === 'mouse'; };

@@ -660,3 +660,70 @@ dialog.dlg[open] { display: flex; flex-direction: column; }
 }
 /* Sem a barra de cima, o texto da janela não precisa mais descer 50px ao rolar. */
 @media (min-width: 860px) { .dlg-info { top: 0; } }
+
+/* Celular (01/12/2026, pedidos do Arthur no iPhone). */
+@media (max-width: 599px) {
+  /* "e cuido" desce para a linha de "da comunicação": Oi! Eu sou o / Arthur Ramos, / e cuido da comunicação */
+  .cuido { font-size: clamp(25px, 7.2vw, 34px); }
+  .cuido .quebra::before { content: "\A"; white-space: pre; }
+  /* Grade em fileiras: peça deitada ocupa a linha; duas meias larguras dividem a linha na proporção das capas
+     (mesma altura, sem buraco embaixo). A largura de cada uma vem de AR.parearCelular (site.js). */
+  .parede, .pecas.mosaico { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 12px; }
+  .parede .pp, .pecas.mosaico > .peca { width: var(--w, 100%); flex: none; }
+  .parede .pp[data-f="q"]:not([style*="--w"]), .parede .pp[data-f="v"]:not([style*="--w"]),
+  .pecas.mosaico > .peca[data-f="q"]:not([style*="--w"]), .pecas.mosaico > .peca[data-f="v"]:not([style*="--w"]) { width: calc((100% - 12px) / 2); }
+}
+/* Toque: sem efeito de passar o mouse (no iPhone o hover "gruda" no cartão tocado ao rolar). */
+@media (hover: none) {
+  .pp:hover .pp-play, .peca:hover .pp-play { opacity: .8; transform: translate(-50%, -50%); transition: none; }
+}
+
+/* Menu da palavra no celular vira tambor (01/12/2026, pedido do Arthur): no meio da tela, sem caixa, a página desfocada
+   atrás e a frase nítida em cima. As opções acima e abaixo da do meio diminuem, apagam e desfocam (site.js, tamborCelular).
+   As duas linhas finas marcam a opção do meio. */
+@media (hover: none), (max-width: 599px) {
+  .hero .lista { top: var(--tambor-top, 40%); bottom: auto; height: 260px; box-sizing: border-box; padding: 104px 0; flex-wrap: nowrap; gap: 0;
+    overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none;
+    background: none;
+    border: 0; transform: none; opacity: 0;
+    -webkit-mask: linear-gradient(transparent, #000 32%, #000 68%, transparent); mask: linear-gradient(transparent, #000 32%, #000 68%, transparent);
+    transition: opacity .25s ease, visibility 0s linear .25s; }
+  .hero .lista::-webkit-scrollbar { display: none; }
+  .hero.menu-aberto .lista { opacity: 1; transform: none; transition: opacity .25s ease; }
+  .hero .lista .tema-item, .hero .lista button.tema-item, .hero .lista .lista-fim .tema-item { flex: none; height: 52px; width: 100%; padding: 0; border: 0; background: none;
+    display: flex; align-items: center; justify-content: center; text-align: center; white-space: nowrap; font-size: 26px;
+    color: var(--fg); scroll-snap-align: center; transition: color .15s; }
+  .hero.menu-aberto .lista .tema-item { transition: color .15s; transition-delay: 0s; }
+  .hero .lista .tema-item[aria-pressed="true"], .hero .lista a.tema-item[aria-current] { color: var(--fg); }
+  .hero .lista .tema-item.centro, .hero .lista .tema-item.centro:hover { color: var(--destaque); background: none; }
+  /* "home" (a frase volta para "da comunicação") fica sempre no tambor, em primeiro. */
+  .hero .lista .tudo-wrap[hidden] { display: contents !important; }
+  .hero .lista .tudo-wrap .tema-item { order: -1; }
+}
+/* Com o tambor, o fundo escurece mais, para as opções não brigarem com o texto desfocado atrás. */
+@media (hover: none), (max-width: 599px) { .veu { background: rgba(13, 27, 42, .72); } }
+
+/* Celular (01/12/2026): a frase sempre em 3 linhas. A letra acompanha a largura da tela para "e cuido" + a palavra mais
+   longa ("das redes sociais", 11,6em com a setinha) caberem na terceira linha. Mesmo tamanho na frase toda. */
+@media (max-width: 599px) {
+  .cuido, .hero-topo .cuido { font-size: min(34px, calc((100vw - 2 * var(--pad)) / 11.8)); }
+}
+/* "sobre mim" e "home" fora do tambor: fixos no pé da tela, centralizados, só com o menu aberto. */
+.menu-pe { display: none; }
+@media (hover: none), (max-width: 599px) {
+  .hero .lista .lista-fim a.tema-item { display: none; }
+  .menu-pe { display: flex; flex-direction: column; align-items: center; gap: 4px; position: fixed; left: 0; right: 0; z-index: 32;
+    bottom: calc(28px + env(safe-area-inset-bottom)); opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity .25s ease, visibility 0s linear .25s; }
+  .hero.menu-aberto .menu-pe { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .25s ease; }
+  .menu-pe a { font-family: var(--titulo); font-size: 22px; font-weight: 600; letter-spacing: -.01em; color: var(--fg); text-decoration: none; padding: 10px 24px; }
+  .menu-pe a[aria-current] { color: var(--destaque); }
+}
+
+/* As duas linhas finas da opção do meio do tambor (elemento próprio, criado em site.js). */
+.tambor-faixa { display: none; }
+@media (hover: none), (max-width: 599px) {
+  .tambor-faixa { display: block; position: fixed; z-index: 32; left: var(--pad); right: var(--pad); top: calc(var(--tambor-top, 40%) + 104px); height: 52px; box-sizing: border-box;
+    border-top: 1px solid rgba(231, 226, 216, .22); border-bottom: 1px solid rgba(231, 226, 216, .22); pointer-events: none; opacity: 0; transition: opacity .25s ease; }
+  .hero.menu-aberto .tambor-faixa { opacity: 1; }
+}

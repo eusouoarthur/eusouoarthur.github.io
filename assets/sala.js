@@ -78,11 +78,14 @@
       [].slice.call(grid.querySelectorAll('.peca')).forEach(function (b) {
         b.style.gridRowEnd = 'span ' + Math.ceil(b.getBoundingClientRect().height / LINHA);
       });
+      if (window.AR && AR.parearCelular) AR.parearCelular(grid, '.peca');
     };
     medirMosaico();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(medirMosaico);
     var esperaMosaico;
-    window.addEventListener('resize', function () { clearTimeout(esperaMosaico); esperaMosaico = setTimeout(medirMosaico, 120); });
+    // Só remede se a largura mudou: no celular a barra do navegador dispara "resize" ao rolar (01/12/2026).
+    var largMosaico = innerWidth;
+    window.addEventListener('resize', function () { if (innerWidth === largMosaico) return; largMosaico = innerWidth; clearTimeout(esperaMosaico); esperaMosaico = setTimeout(medirMosaico, 120); });
   }
 
   // Prévia. No computador: mover o mouse na horizontal folheia as imagens da peça; vídeo toca um trecho mudo em loop.
