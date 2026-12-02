@@ -7,7 +7,7 @@ window.SITE = {
   temas: [
     { id: "redacao",      frase: "da redação",             curto: "redação",             salas: ["jornalismo", "textos"] },
     { id: "video",        frase: "do vídeo",               curto: "vídeo",               salas: ["video"] },
-    { id: "redes",        frase: "das redes sociais",      curto: "redes sociais",       salas: ["social"] },
+    { id: "redes",        frase: "das redes",              curto: "redes sociais",       salas: ["social"] },
     { id: "design",       frase: "do design",              curto: "design",              salas: ["design"] },
     { id: "automacao",    frase: "dos fluxos de automação", curto: "fluxos de automação", salas: [] },
     { id: "apuracao",     frase: "da apuração",            curto: "apuração",            salas: ["jornalismo"] },

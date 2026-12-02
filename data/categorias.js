@@ -195,7 +195,7 @@ window.CATEGORIAS = {
   {
    "id": "redes",
    "nome": "Redes sociais",
-   "frase": "das redes sociais",
+   "frase": "das redes",
    "subs": [
     {
      "id": "criacao",
