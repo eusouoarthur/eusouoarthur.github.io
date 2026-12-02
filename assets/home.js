@@ -289,6 +289,7 @@
     // A fonte dos títulos não condensa (LARGURA_MIN = 100): se a palavra não couber, a letra diminui só o necessário.
     var LARGURA_MIN = 100;
     function medir() {
+      A.fraseMedir(cuido);
       var ft = parseFloat(getComputedStyle(tamborEl).fontSize) || 16;
       var fs = parseFloat(getComputedStyle(cuido).fontSize) || 16;
       var cabe = (hero.clientWidth / fs - 0.1) * ft;
@@ -309,14 +310,14 @@
     }
     // A palavra à mostra tem que caber na largura: se não couber, a letra diminui só o necessário.
     function ajustar(mix) {
-      var fs = parseFloat(getComputedStyle(cuido).fontSize) || 16;
-      var cabe = hero.clientWidth / fs - 0.1;
       // FOLGA: a janela tem .04em de margem de cada lado e a última letra pode passar um pouco da caixa (senão corta).
       // mix: no meio do giro do tambor do celular, a largura fica entre a das duas palavras.
       var FOLGA = 0.14, lw = (mix ? larg[mix.a] + (larg[mix.b] - larg[mix.a]) * mix.t : (larg[pos] || 0)) + FOLGA;
       // .44em = a setinha que fica depois da palavra (site.css, .cuido .tambor::after): tem que caber também.
-      var k = Math.min(1, cabe / (lw + 0.44));
-      tamborEl.style.fontSize = k.toFixed(3) + 'em';
+      // Frase toda num tamanho só (02/12/2026, pedido do Arthur): quem cresce ou diminui é a frase inteira,
+      // no maior tamanho em que a palavra à mostra cabe; a palavra nunca fica com letra diferente.
+      A.fraseTam(cuido, lw - FOLGA);
+      tamborEl.style.fontSize = '1em';
       // A palavra fica na mesma linha de "e eu cuido": a caixa do tambor acompanha a largura da palavra à mostra.
       tamborEl.style.width = lw.toFixed(3) + 'em';
       lis.forEach(function (li, i) { li.classList.toggle('atual', i === pos); });
@@ -343,7 +344,7 @@
     lista.id = 'menu-cuido';
     lista.setAttribute('role', 'menu');
     [].forEach.call(lista.querySelectorAll('.tema-item'), function (b, i) { b.style.setProperty('--k', i); });
-    function escolher(id) {
+    function escolher(id, semAnim) {
       if (hero.classList.contains('animando')) return;
       sel = (id && id !== sel) ? id : null;
       subSel = null;
@@ -356,7 +357,7 @@
       });
       lista.querySelector('.tudo-wrap').hidden = !sel;
       renderSubcats(k < 0 ? null : temas[k]);
-      renderParede(k < 0 ? null : temas[k], true);
+      renderParede(k < 0 ? null : temas[k], !semAnim);
     }
     // Subcategorias da categoria escolhida: "todas" + uma por subcategoria. Só aparecem se houver mais de uma.
     function renderSubcats(t) {
@@ -406,7 +407,8 @@
       aoEscolher: function (c) {
         if (!c.matches('button[data-tema]')) return;
         var id = c.dataset.tema || null;
-        if (id !== sel) escolher(id || '');
+        // Troca suave: a parede some até a cor do fundo, troca por trás e volta já carregada (02/12/2026).
+        if (id !== sel) A.trocarSuave(function () { if (id !== sel) escolher(id || '', true); }, document.getElementById('home'));
       },
       aoGirar: function (a, b, t) {
       var i = posItem(a), j = posItem(b);
@@ -440,7 +442,8 @@
       setTimeout(cel.limpar, 260);
     }
     function fecharDepois() { clearTimeout(esperaFechar); esperaFechar = setTimeout(fecharMenu, 220); }
-    var mouse = function (e) { return e.pointerType === 'mouse'; };
+    // No modo tambor (celular ou janela estreita) passar o mouse não abre nem fecha: só o toque, a palavra e o botão (02/12/2026).
+    var mouse = function (e) { return e.pointerType === 'mouse' && !A.tamborCel.matches; };
     // Área de hover: o bloco inteiro da frase, de ponta a ponta da tela (pedido do Arthur, 26/11/2026).
     // Depois de escolher, o menu só reabre quando o mouse sai da área e volta (a página muda de altura embaixo dele).
     var suprimido = false;
@@ -459,7 +462,7 @@
     lista.addEventListener('pointerenter', function (e) { if (mouse(e)) clearTimeout(esperaFechar); });
     lista.addEventListener('pointerleave', function (e) { if (mouse(e)) fecharDepois(); });
     // Com mouse o clique só abre (o passar do mouse já abriu); com toque ou teclado, abre e fecha.
-    tamborEl.addEventListener('click', function (e) { if (aberto && e.pointerType !== 'mouse') fecharMenu(); else abrirMenu(); });
+    tamborEl.addEventListener('click', function (e) { if (aberto && (e.pointerType !== 'mouse' || A.tamborCel.matches)) fecharMenu(); else abrirMenu(); });
     tamborEl.addEventListener('keydown', function (e) {
       if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
         e.preventDefault(); abrirMenu();

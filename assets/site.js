@@ -134,6 +134,79 @@
   // A palavra da frase gira junto, no mesmo passo do dedo (opts.aoGirar recebe as duas opções em volta do meio e a fração).
   // Tocar na opção do meio escolhe; tocar em outra gira o tambor até ela. Vale na home e nas outras páginas.
   var tamborCel = window.matchMedia('(hover: none), (max-width: 599px)');
+
+  // Frase sempre no maior tamanho (02/12/2026, pedido do Arthur): a letra é calculada pela linha mais larga com a palavra
+  // da vez. Celular: Oi! Eu sou o / Arthur Ramos, / e cuido ___ ; computador: Oi! Eu sou o Arthur Ramos, / e cuido ___.
+  // Medidas em "em" (não mudam com o tamanho); refeitas quando a fonte carrega.
+  var SETA = 0.14 + 0.44; // folga da janela do tambor + setinha (site.css, .cuido .tambor::after)
+  var fraseCel = window.matchMedia('(max-width: 599px)');
+  function fraseMedir(cuido) {
+    var fs = parseFloat(getComputedStyle(cuido).fontSize) || 16, s = document.createElement('span');
+    s.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;left:0;top:0';
+    cuido.appendChild(s);
+    function w(t) { s.textContent = t; return s.getBoundingClientRect().width / fs; }
+    function txt(sel) { var el = cuido.querySelector(sel); return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; }
+    var intro = txt('.cuido-intro'), nome = txt('.cuido-nome');
+    cuido._m = { intro: w(intro), nome: w(nome), junto: w(intro + ' ' + nome), ec: w(txt('.quebra') + ' ') };
+    cuido.removeChild(s);
+    return cuido._m;
+  }
+  // Espaço da palavra (com a setinha) na linha de "e cuido", em "em" da frase, para a letra fs (px).
+  function fraseCabe(cuido, fs) {
+    var m = cuido._m || fraseMedir(cuido);
+    return cuido.clientWidth / fs - m.ec - 0.1;
+  }
+  // Põe a frase no maior tamanho com a palavra de largura palavraEm; devolve o tamanho (px).
+  function fraseTam(cuido, palavraEm) {
+    var m = cuido._m || fraseMedir(cuido);
+    var linhas = fraseCel.matches ? [m.intro, m.nome] : [m.junto];
+    linhas.push(m.ec + palavraEm + SETA);
+    var fs = Math.floor((cuido.clientWidth - 2) / (Math.max.apply(null, linhas) + 0.1) * 10) / 10;
+    cuido.style.fontSize = fs + 'px';
+    // A mudança de tamanho desliza (site.css, .cuido.frase-suave); no carregar, não.
+    // Só liga depois que a fonte carregou (senão a frase desliza do tamanho da fonte provisória ao chegar).
+    if (!cuido._pronta) {
+      cuido._pronta = true;
+      (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { setTimeout(function () { cuido.classList.add('frase-suave'); }, 60); });
+    }
+    return fs;
+  }
+  // Troca suave (02/12/2026, pedido do Arthur): o conteúdo some até a cor do fundo, a troca acontece por trás
+  // e ele volta quando as imagens que aparecem na tela já carregaram (no máximo 1,2 s).
+  var trocaVez = 0;
+  function trocarSuave(fazer, area) {
+    var vez = ++trocaVez, raiz = document.documentElement;
+    raiz.classList.add('trocando');
+    setTimeout(function () {
+      if (vez !== trocaVez) return;
+      fazer();
+      var imgs = [].filter.call((area || document).querySelectorAll('img'), function (im) {
+        var r = im.getBoundingClientRect(); return r.width && r.top < innerHeight && r.bottom > 0 && !im.complete;
+      });
+      var prontas = imgs.map(function (im) { return new Promise(function (ok) { im.addEventListener('load', ok, { once: true }); im.addEventListener('error', ok, { once: true }); }); });
+      Promise.race([Promise.all(prontas), new Promise(function (ok) { setTimeout(ok, 1200); })]).then(function () {
+        if (vez === trocaVez) requestAnimationFrame(function () { raiz.classList.remove('trocando'); });
+      });
+    }, 320);
+  }
+  // Ir para outra página pelo tambor: a tela some até a cor do fundo e a página nova aparece já carregada.
+  function irSuave(href) {
+    document.documentElement.classList.add('saindo');
+    try { sessionStorage.setItem('chegadaSuave', '1'); } catch (e) {}
+    setTimeout(function () { location.href = href; }, 320);
+  }
+  (function () {
+    var raiz = document.documentElement, veio = false;
+    try { veio = sessionStorage.getItem('chegadaSuave') === '1'; sessionStorage.removeItem('chegadaSuave'); } catch (e) {}
+    if (veio) {
+      raiz.classList.add('chegando');
+      var soltar = function () { requestAnimationFrame(function () { raiz.classList.remove('chegando'); }); };
+      var limite = setTimeout(soltar, 1500);
+      window.addEventListener('load', function () { clearTimeout(limite); soltar(); }, { once: true });
+    }
+    // Voltar pelo navegador (página guardada) não pode ficar apagada.
+    window.addEventListener('pageshow', function (e) { if (e.persisted) raiz.classList.remove('saindo', 'chegando', 'trocando'); });
+  })();
   function tamborCelular(hero, lista, opts) {
     var ALT = 52, PASSO = 20, R = ALT / (PASSO * Math.PI / 180), centro = null, pinta = 0;
     function itens() {
@@ -257,7 +330,7 @@
   function ligarCabecalhoFrase(el) {
     var hero = el.querySelector('.hero-topo');
     if (!hero) return;
-    var palavra = hero.querySelector('.tambor'), lista = hero.querySelector('.lista');
+    var palavra = hero.querySelector('.tambor'), lista = hero.querySelector('.lista'), cuido = hero.querySelector('.cuido');
     var rolo = hero.querySelector('.tambor-rolo'), lis = [].slice.call(rolo.querySelectorAll('li'));
     var N = lis.length, ang = 360 / N, rot = 0, pos = 0;
     lis.forEach(function (li, i) { if (li.classList.contains('atual')) pos = i; });
@@ -268,15 +341,29 @@
       var d = ((i * ang - rot) % 360 + 540) % 360 - 180;
       rot += d; pos = i;
       rolo.style.setProperty('--rot', rot + 'deg');
-      // Folga de .14em: a janela tem .04em de margem de cada lado e a última letra pode passar um pouco da caixa.
-      palavra.style.width = 'calc(' + lis[i].offsetWidth + 'px + .14em)';
+      encaixar(emDe(i));
       lis.forEach(function (li, k) { li.classList.toggle('atual', k === i); });
     }
+    // Largura da palavra i em "em" da própria palavra (não muda com o tamanho da letra).
+    function emDe(i) { return lis[i].offsetWidth / (parseFloat(getComputedStyle(palavra).fontSize) || 16); }
+    // A palavra cabe na linha de "e cuido": se não couber (no meio do giro, com a frase grande), só ela diminui.
+    // Folga de .14em: a janela tem .04em de margem de cada lado e a última letra pode passar um pouco da caixa.
+    // Frase toda num tamanho só (02/12/2026): a frase inteira cresce ou diminui com a palavra, nunca só a palavra.
+    function encaixar(em) {
+      fraseTam(cuido, em);
+      palavra.style.fontSize = '1em';
+      palavra.style.width = (em + 0.14).toFixed(3) + 'em';
+    }
+    // Frase no maior tamanho para a palavra da página (02/12/2026).
+    function tamanho() { encaixar(emDe(original)); }
     function idxDaFrase(f) { for (var k = 0; k < N; k++) if (lis[k].dataset.frase === f) return k; return original; }
     // Começa parado na palavra da página; a transição só liga depois (sem giro ao carregar).
     rot = pos * ang; rolo.style.setProperty('--rot', rot + 'deg');
     girarPara(pos);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { palavra.style.width = 'calc(' + lis[pos].offsetWidth + 'px + .14em)'; });
+    tamanho();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fraseMedir(cuido); tamanho(); });
+    var largTam = innerWidth;
+    window.addEventListener('resize', function () { if (innerWidth !== largTam) { largTam = innerWidth; tamanho(); } });
     requestAnimationFrame(function () { requestAnimationFrame(function () { rolo.classList.add('suave'); }); });
     var veu = document.createElement('div'); veu.className = 'veu'; document.body.appendChild(veu);
     var aberto = false, espera = null, esperaVeu = null;
@@ -286,14 +373,14 @@
       var rA = alvo(i, rot), rB = j == null ? rA : alvo(j, rA);
       rot = rA + (rB - rA) * t; pos = (j == null || t < 0.5) ? i : j;
       rolo.style.setProperty('--rot', rot + 'deg');
-      var wa = lis[i].offsetWidth, wb = j == null ? wa : lis[j].offsetWidth;
-      palavra.style.width = 'calc(' + (wa + (wb - wa) * t).toFixed(1) + 'px + .14em)';
+      var wa = emDe(i), wb = j == null ? wa : emDe(j);
+      encaixar(wa + (wb - wa) * t);
       lis.forEach(function (li, k) { li.classList.toggle('atual', k === pos); });
     }
     function idxDe(n) { return n && n.dataset.frase ? idxDaFrase(n.dataset.frase) : null; }
     var cel = tamborCelular(hero, lista, { fechar: function () { fechar(); }, abrir: function () { abrir(); },
       // Parou numa categoria que não é a desta página: vai para a home já nela.
-      aoEscolher: function (c) { if (c.href && !c.hasAttribute('aria-current')) location.href = c.href; },
+      aoEscolher: function (c) { if (c.href && !c.hasAttribute('aria-current')) irSuave(c.href); },
       aoGirar: function (a, b, t) {
       var i = idxDe(a), j = idxDe(b);
       if (i == null) { if (j == null) return; i = j; j = null; t = 0; }
@@ -313,10 +400,11 @@
       setTimeout(cel.limpar, 260);
       esperaVeu = setTimeout(function () { document.body.classList.remove('veu-saindo'); }, 480);
     }
-    var mouse = function (e) { return e.pointerType === 'mouse'; };
+    // No modo tambor passar o mouse não abre nem fecha (02/12/2026).
+    var mouse = function (e) { return e.pointerType === 'mouse' && !tamborCel.matches; };
     hero.addEventListener('pointerenter', function (e) { if (mouse(e)) abrir(); });
     hero.addEventListener('pointerleave', function (e) { if (mouse(e)) { clearTimeout(espera); espera = setTimeout(fechar, 220); } });
-    palavra.addEventListener('click', function (e) { if (aberto && e.pointerType !== 'mouse') fechar(); else abrir(); });
+    palavra.addEventListener('click', function (e) { if (aberto && (e.pointerType !== 'mouse' || tamborCel.matches)) fechar(); else abrir(); });
     // No tambor do celular quem gira a frase é o próprio tambor (passar o mouse ou focar não pode puxar a palavra, 01/12/2026).
     lista.addEventListener('pointerover', function (e) { if (tamborCel.matches) return; var a = e.target.closest('a[data-frase]'); if (a && mouse(e)) girarPara(idxDaFrase(a.dataset.frase)); });
     lista.addEventListener('pointerout', function (e) { if (tamborCel.matches) return; var para = e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('a[data-frase]'); if (!para && pos !== original) girarPara(original); });
@@ -504,7 +592,7 @@
     if (k === 'play') return playCentro(etq);
     return '<span class="pp-tag" role="img" aria-label="' + esc(etq) + '" title="' + esc(etq) + '">' + iconeDe(etq) + '</span>';
   }
-  window.AR = { tamborCel: tamborCel, tamborCelular: tamborCelular, parearCelular: parearCelular, iconeCapa: iconeCapa, janelaMostrar: janelaMostrar, janelaEsconder: janelaEsconder, pic: pic, ROOT: ROOT, HOME: HOME, S: S, esc: esc, caminho: caminho, thumb: thumb, fmtData: fmtData, codificar: codificar, decodificar: decodificar, ordemAtual: ordemAtual, alternarTema: alternarTema, renderTopo: renderTopo, renderRodape: renderRodape };
+  window.AR = { tamborCel: tamborCel, tamborCelular: tamborCelular, fraseTam: fraseTam, fraseCabe: fraseCabe, fraseMedir: fraseMedir, trocarSuave: trocarSuave, irSuave: irSuave, parearCelular: parearCelular, iconeCapa: iconeCapa, janelaMostrar: janelaMostrar, janelaEsconder: janelaEsconder, pic: pic, ROOT: ROOT, HOME: HOME, S: S, esc: esc, caminho: caminho, thumb: thumb, fmtData: fmtData, codificar: codificar, decodificar: decodificar, ordemAtual: ordemAtual, alternarTema: alternarTema, renderTopo: renderTopo, renderRodape: renderRodape };
 
   document.addEventListener('DOMContentLoaded', function () {
     renderTopo(document.body.getAttribute('data-sala'));

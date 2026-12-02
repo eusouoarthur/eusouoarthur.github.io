@@ -697,7 +697,7 @@ dialog.dlg[open] { display: flex; flex-direction: column; }
   .hero .lista .tema-item[aria-pressed="true"], .hero .lista a.tema-item[aria-current] { color: var(--fg); }
   .hero .lista .tema-item.centro, .hero .lista .tema-item.centro:hover { color: var(--destaque); background: none; }
   /* "home" (a frase volta para "da comunicação") fica sempre no tambor, em primeiro. */
-  .hero .lista .tudo-wrap[hidden] { display: contents !important; }
+  .hero .lista .tudo-wrap, .hero .lista .tudo-wrap[hidden] { display: contents !important; }
   .hero .lista .tudo-wrap .tema-item { order: -1; }
 }
 /* Com o tambor, o fundo escurece mais, para as opções não brigarem com o texto desfocado atrás. */
@@ -769,16 +769,34 @@ dialog.dlg[open] { display: flex; flex-direction: column; }
 /* Títulos ("Trabalhos", "Contato", "Saiba mais sobre mim", título das páginas): todos do mesmo tamanho, menores que a frase. */
 .secao-tit h2, #home .prosa .home-sobre-link, .sala-cab h1 { font-size: min(clamp(30px, 3.6vw, 50px), calc(var(--frase-tam) * .8)); letter-spacing: -.025em; line-height: 1; }
 
-/* Botão do canto (02/12/2026): só no celular, quadrado e sem vidro (regra da casa, como o X das janelas). Fechado, hambúrguer que abre o tambor; aberto, seta de voltar. */
+/* Botão do canto (02/12/2026): só no celular; só o ícone, sem caixa (pedido do Arthur). Fechado, hambúrguer que abre o tambor; aberto, seta de voltar. */
 .menu-botao { display: none; }
 @media (hover: none), (max-width: 599px) {
   .menu-botao { display: grid; place-items: center; position: fixed; z-index: 33; top: calc(10px + env(safe-area-inset-top)); left: 10px;
-    width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); color: var(--fg); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--r); background: none; color: var(--fg); cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .menu-botao svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .menu-botao .mb-volta, .hero.menu-aberto .menu-botao .mb-ham { display: none; }
   .hero.menu-aberto .menu-botao .mb-volta { display: inline; }
-  .hero.menu-aberto .menu-botao { border-color: var(--line-forte); background: none; }
   /* A frase desce um pouco para o botão não ficar em cima dela. */
   .hero { padding-top: max(64px, 9vh); }
   .hero-topo { padding-top: 64px; }
 }
+
+/* Frase do topo: o tamanho vem de site.js (fraseTam) e muda deslizando quando a palavra muda (02/12/2026).
+   A linha e as subcategorias embaixo descem ou sobem junto, mantendo a mesma distância. */
+.cuido.frase-suave { transition: font-size .7s cubic-bezier(.45, 0, .2, 1); }
+@media (prefers-reduced-motion: reduce) { .cuido.frase-suave { transition: none; } }
+/* Troca suave (02/12/2026): ao escolher no tambor, o conteúdo some até a cor do fundo e volta já carregado;
+   ao ir para outra página, a tela inteira some e a nova aparece. */
+#home > :not(.hero) { transition: opacity .3s ease; }
+html.trocando #home > :not(.hero) { opacity: 0; }
+/* A frase fica parada na tela; só o que está atrás (e o tambor) some e volta (pedido do Arthur, 02/12/2026). */
+body > *, #home > *, .hero .lista, .menu-pe, .tambor-faixa, .menu-botao { transition: opacity .3s ease; }
+html.saindo body > :not(.topo):not(main), html.saindo main:not(#home), html.saindo #home > :not(.hero),
+html.saindo .hero .lista, html.saindo .menu-pe, html.saindo .tambor-faixa, html.saindo .menu-botao,
+html.chegando body > :not(.topo):not(main), html.chegando main:not(#home), html.chegando #home > :not(.hero) { opacity: 0 !important; }
+html.chegando body > *, html.chegando #home > * { transition: none; }
+/* A frase no mesmo lugar em todas as páginas do celular, para não pular na troca. */
+@media (max-width: 599px) { .hero, .hero-topo { padding-top: 64px; } }
+/* Girando o tambor do celular, a frase acompanha a palavra na hora (sem deslizar atrasada). */
+.hero.sincro .cuido.frase-suave { transition: none; }
