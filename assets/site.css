@@ -788,15 +788,53 @@ dialog.dlg[open] { display: flex; flex-direction: column; }
 @media (prefers-reduced-motion: reduce) { .cuido.frase-suave { transition: none; } }
 /* Troca suave (02/12/2026): ao escolher no tambor, o conteúdo some até a cor do fundo e volta já carregado;
    ao ir para outra página, a tela inteira some e a nova aparece. */
-#home > :not(.hero) { transition: opacity .3s ease; }
-html.trocando #home > :not(.hero) { opacity: 0; }
+#home > .wrap > :not(.hero) { transition: opacity .3s ease; }
+html.trocando #home > .wrap > :not(.hero) { opacity: 0; }
 /* A frase fica parada na tela; só o que está atrás (e o tambor) some e volta (pedido do Arthur, 02/12/2026). */
 body > *, #home > *, .hero .lista, .menu-pe, .tambor-faixa, .menu-botao { transition: opacity .3s ease; }
-html.saindo body > :not(.topo):not(main), html.saindo main:not(#home), html.saindo #home > :not(.hero),
+html.saindo body > :not(.topo):not(main), html.saindo main:not(#home), html.saindo #home > .wrap > :not(.hero),
 html.saindo .hero .lista, html.saindo .menu-pe, html.saindo .tambor-faixa, html.saindo .menu-botao,
-html.chegando body > :not(.topo):not(main), html.chegando main:not(#home), html.chegando #home > :not(.hero) { opacity: 0 !important; }
+html.chegando body > :not(.topo):not(main), html.chegando main:not(#home), html.chegando #home > .wrap > :not(.hero) { opacity: 0 !important; }
 html.chegando body > *, html.chegando #home > * { transition: none; }
 /* A frase no mesmo lugar em todas as páginas do celular, para não pular na troca. */
 @media (max-width: 599px) { .hero, .hero-topo { padding-top: 64px; } }
 /* Girando o tambor do celular, a frase acompanha a palavra na hora (sem deslizar atrasada). */
 .hero.sincro .cuido.frase-suave { transition: none; }
+
+/* Troca entre páginas sem tela escura (02/12/2026): esmaecer cruzado do navegador; a frase fica parada. */
+@view-transition { navigation: auto; }
+.hero-topo .cuido, #home .hero .cuido { view-transition-name: frase; }
+::view-transition-group(frase) { animation-duration: 0s; }
+/* Curvas (02/12/2026, pedido do Arthur: "curvas gostosas" de bezier). --curva: saída longa e macia (easeOutQuint);
+   --curva-ida-volta: começa e termina devagar, para a troca entre páginas. A página de teste (teste-frase/) troca --curva. */
+:root { --curva: cubic-bezier(.22, 1, .36, 1); --curva-ida-volta: cubic-bezier(.65, 0, .35, 1); }
+.tambor-rolo.suave { transition: transform 700ms var(--curva); }
+.cuido.frase-suave { transition: font-size .75s var(--curva); }
+.hero.sincro .cuido.frase-suave { transition: none; }
+.veu, body.com-veu .veu, body.veu-saindo .veu { transition: opacity .5s var(--curva); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .45s; animation-timing-function: var(--curva-ida-volta); }
+@media (hover: none), (max-width: 599px) {
+  /* O tambor sobe um pouco e aparece; ao fechar, desce e some. */
+  .hero .lista { transform: translateY(18px) scale(.97); transition: opacity .3s var(--curva), transform .45s var(--curva), visibility 0s linear .45s; }
+  .hero.menu-aberto .lista { transform: none; transition: opacity .45s var(--curva), transform .7s var(--curva); }
+  .menu-pe { transform: translateY(12px); transition: opacity .3s var(--curva), transform .45s var(--curva), visibility 0s linear .45s; }
+  .hero.menu-aberto .menu-pe { transform: none; transition: opacity .5s var(--curva) .08s, transform .8s var(--curva) .08s; }
+  .tambor-faixa { transform: scaleX(.6); transition: opacity .3s var(--curva), transform .45s var(--curva); }
+  .hero.menu-aberto .tambor-faixa { transform: none; transition: opacity .5s var(--curva) .05s, transform .8s var(--curva) .05s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero .lista, .menu-pe, .tambor-faixa { transform: none !important; }
+  .cuido.frase-suave, .tambor-rolo.suave { transition: none; }
+}
+/* Durante a troca o toque passa para a página de baixo (senão o tambor fica sem responder por meio segundo). */
+::view-transition { pointer-events: none; }
+/* 02/12/2026 (vídeo do Arthur): a caixa da palavra pega a largura na hora (é invisível; animando, comia o final da
+   palavra). A linha "e cuido ___" nunca quebra. Palavra maior: a frase encolhe primeiro, rápido, e a palavra gira
+   logo atrás (senão a palavra longa entrava grande demais e pulava de linha). */
+.cuido { white-space: nowrap; }
+.cuido .tambor { transition: none; }
+.cuido.encolhe.frase-suave { transition-duration: .32s; }
+.cuido.encolhe .tambor-rolo.suave { transition-delay: .2s; }
+/* Fundo da home na troca por trás do menu: some e volta com curva (02/12/2026). */
+#home > .wrap > :not(.hero) { transition: opacity .5s var(--curva); }
+html.trocando #home > .wrap > :not(.hero) { opacity: 0; transition: opacity .28s var(--curva-ida-volta); }

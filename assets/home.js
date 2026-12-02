@@ -410,6 +410,7 @@
         // Troca suave: a parede some até a cor do fundo, troca por trás e volta já carregada (02/12/2026).
         if (id !== sel) A.trocarSuave(function () { if (id !== sel) escolher(id || '', true); }, document.getElementById('home'));
       },
+      aoMirar: function (n) { var i = posItem(n); if (i != null && i !== pos) girarPara(i); },
       aoGirar: function (a, b, t) {
       var i = posItem(a), j = posItem(b);
       if (i == null) { if (j == null) return; i = j; j = null; t = 0; }
