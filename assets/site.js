@@ -175,7 +175,20 @@
       }
       if (c) hero.style.setProperty('--faixa-alt', Math.max(ALT, c.offsetHeight) + 'px');
     }
-    lista.addEventListener('scroll', function () { if (tamborCel.matches && !pinta) pinta = requestAnimationFrame(pintar); }, { passive: true });
+    // Girou, escolheu (02/12/2026, pedido do Arthur: tocar de novo na opção parecia escolher duas vezes).
+    // Quando o tambor para, a opção do meio já vale (opts.aoEscolher). O giro do abrir não conta.
+    var abertoEm = 0, paradaT = 0;
+    lista.addEventListener('scroll', function () {
+      if (!tamborCel.matches) return;
+      if (!pinta) pinta = requestAnimationFrame(pintar);
+      if (!opts.aoEscolher || performance.now() - abertoEm < 300) return;
+      clearTimeout(paradaT);
+      paradaT = setTimeout(function () {
+        if (!hero.classList.contains('menu-aberto')) return;
+        var c = doMeio();
+        if (c) opts.aoEscolher(c);
+      }, 450);
+    }, { passive: true });
     // Tocar fora do meio só gira até a opção; o clique não segue.
     lista.addEventListener('click', function (e) {
       if (!tamborCel.matches) return;
@@ -187,7 +200,7 @@
     // Tocar fora das opções (no vazio do tambor, na frase fora da palavra, no fundo) fecha o menu (01/12/2026).
     document.addEventListener('click', function (e) {
       if (!tamborCel.matches || !hero.classList.contains('menu-aberto') || !opts.fechar) return;
-      if (e.target.closest('.tema-item, .tambor, .menu-pe a')) return;
+      if (e.target.closest('.tema-item, .tambor, .menu-pe a, .menu-botao')) return;
       opts.fechar();
     });
     // "sobre mim" (e "home", fora da home) ficam fixos no pé da tela, centralizados, fora do tambor (01/12/2026).
@@ -198,9 +211,25 @@
     var faixa = document.createElement('div');
     faixa.className = 'tambor-faixa';
     hero.appendChild(faixa);
+    // Botão do canto de cima (02/12/2026, sugestão de um amigo do Arthur: no celular demorava a achar onde trocar
+    // de categoria). Fechado, é o hambúrguer e abre o tambor; aberto, vira a seta de voltar e fecha.
+    var botao = document.createElement('button');
+    botao.type = 'button';
+    botao.className = 'menu-botao';
+    botao.setAttribute('aria-label', 'Abrir o menu');
+    botao.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="mb-ham" d="M4 7h16M4 12h16M4 17h16"/><path class="mb-volta" d="M19 12H5m6-6-6 6 6 6"/></svg>';
+    botao.addEventListener('click', function () {
+      if (hero.classList.contains('menu-aberto')) { if (opts.fechar) opts.fechar(); }
+      else if (opts.abrir) opts.abrir();
+    });
+    hero.appendChild(botao);
+    new MutationObserver(function () {
+      botao.setAttribute('aria-label', hero.classList.contains('menu-aberto') ? 'Voltar' : 'Abrir o menu');
+    }).observe(hero, { attributes: true, attributeFilter: ['class'] });
     return {
       abrir: function (inicial) {
         if (!tamborCel.matches) return;
+        abertoEm = performance.now(); clearTimeout(paradaT);
         // O tambor ocupa o espaço entre o fim da frase e o "sobre mim".
         var topo = hero.querySelector('.cuido').getBoundingClientRect().bottom + 16;
         var fundo = pe.getBoundingClientRect().top - 16;
@@ -262,7 +291,10 @@
       lis.forEach(function (li, k) { li.classList.toggle('atual', k === pos); });
     }
     function idxDe(n) { return n && n.dataset.frase ? idxDaFrase(n.dataset.frase) : null; }
-    var cel = tamborCelular(hero, lista, { fechar: function () { fechar(); }, aoGirar: function (a, b, t) {
+    var cel = tamborCelular(hero, lista, { fechar: function () { fechar(); }, abrir: function () { abrir(); },
+      // Parou numa categoria que não é a desta página: vai para a home já nela.
+      aoEscolher: function (c) { if (c.href && !c.hasAttribute('aria-current')) location.href = c.href; },
+      aoGirar: function (a, b, t) {
       var i = idxDe(a), j = idxDe(b);
       if (i == null) { if (j == null) return; i = j; j = null; t = 0; }
       girarEntre(i, j, t);

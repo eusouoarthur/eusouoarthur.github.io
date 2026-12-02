@@ -370,7 +370,10 @@
     }
     lista.addEventListener('click', function (e) {
       var b = e.target.closest('button[data-tema]');
-      if (b) { escolher(b.dataset.tema); fecharMenu(); suprimido = true; }
+      if (!b) return;
+      // No tambor do celular a opção do meio já foi escolhida ao parar: tocar nela só fecha (não desfaz).
+      if (!A.tamborCel.matches || (b.dataset.tema || null) !== sel) escolher(b.dataset.tema);
+      fecharMenu(); suprimido = true;
     });
 
     // Menu da palavra (fase 13b): passar o mouse na palavra vermelha (ou tocar, no celular) abre as categorias
@@ -397,7 +400,15 @@
       ajustar(j == null ? null : { a: i, b: j, t: t });
     }
     function posItem(n) { return n && n.matches('button[data-tema]') ? posDe(n.dataset.tema || null) : null; }
-    var cel = A.tamborCelular(hero, lista, { fechar: function () { fecharMenu(); }, aoGirar: function (a, b, t) {
+    var cel = A.tamborCelular(hero, lista, { fechar: function () { fecharMenu(); }, abrir: function () { abrirMenu(); },
+      // Parou numa opção: a categoria já vale, com o tambor ainda aberto (a seta de voltar fecha). Sem alternar:
+      // parar de novo na mesma não desfaz a escolha.
+      aoEscolher: function (c) {
+        if (!c.matches('button[data-tema]')) return;
+        var id = c.dataset.tema || null;
+        if (id !== sel) escolher(id || '');
+      },
+      aoGirar: function (a, b, t) {
       var i = posItem(a), j = posItem(b);
       if (i == null) { if (j == null) return; i = j; j = null; t = 0; }
       girarEntre(i, j, t);
