@@ -181,8 +181,13 @@
   // No celular a barra do navegador some e volta ao rolar e isso dispara "resize": só remede se a largura mudou
   // (remedir a cada rolada travava a rolagem, 01/12/2026).
   var largParede = innerWidth;
-  window.addEventListener('resize', function () { if (innerWidth === largParede) return; largParede = innerWidth; clearTimeout(esperaParede); esperaParede = setTimeout(medirParede, 120); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(medirParede);
+  var ultimaParede = null;
+  var refazendoParede = false;
+  window.addEventListener('resize', function () {
+    if (innerWidth === largParede) return; largParede = innerWidth; clearTimeout(esperaParede);
+    esperaParede = setTimeout(function () { if (window.GRADE && ultimaParede) renderParede(ultimaParede.tema, false, ultimaParede.subId); else medirParede(); }, 120);
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!window.GRADE) medirParede(); });
   var trocaAtual = 0;
   function renderParede(tema, animar, subId) {
     var el = document.getElementById('parede'), maisEl = document.getElementById('parede-mais');
@@ -195,6 +200,18 @@
     var fixas = pecasFixas();
     // Com categoria escolhida a parede mostra todas as peças dela (ou da subcategoria).
     var lista = tema ? pecasDoTema(tema, subId) : (fixas.length ? fixas : pecasDeTudo(max));
+    // Grade com ritmo (03/12/2026): ordem e linhas do editor da grade (painel/grade/), por vista; sem nada salvo, automático.
+    var G = window.GRADE, linhasG = null, MG = null;
+    ultimaParede = { tema: tema, subId: subId };
+    if (G) {
+      MG = G.medidas(el.clientWidth || (el.parentNode && el.parentNode.clientWidth) || innerWidth);
+      var porIdP = {};
+      (window.PECAS || []).forEach(function (p) { porIdP[p.id] = p; });
+      linhasG = G.linhas(tema ? tema.id : G.HOME, tema ? (subId || '') : '', MG);
+      var ordemG = [].concat.apply([], linhasG.map(function (l) { return l.pecas; }));
+      if (MG.cel) linhasG = G.automatico(ordemG, MG);
+      lista = ordemG.map(function (id) { return porIdP[id]; });
+    }
     var mais = '';
     var vez = ++trocaAtual;
     var atuais = [].slice.call(el.querySelectorAll('.pp'));
@@ -227,8 +244,34 @@
         n.style.setProperty('--cor', 'var(--' + s.id + ')');
         return n;
       });
-      el.replaceChildren.apply(el, nos);
-      medirParede();
+      if (linhasG) {
+        var k = 0;
+        var filhas = linhasG.map(function (l) {
+          var t = G.tamanhos(l, MG), linha = document.createElement('div');
+          linha.className = 'linha' + (t.h > MG.base * 1.4 ? ' grande' : '');
+          l.pecas.forEach(function (id, j) {
+            var n = nos[k++];
+            n.style.width = t.w[j].toFixed(1) + 'px';
+            n.querySelector('figure').style.height = t.h.toFixed(1) + 'px';
+            linha.appendChild(n);
+          });
+          return linha;
+        });
+        el.classList.add('parede-linhas');
+        el.style.setProperty('--vao', MG.vao + 'px');
+        el.replaceChildren.apply(el, filhas);
+        // A largura muda depois de montar (barra de rolagem que aparece, fontes): refaz uma vez com a largura certa,
+        // para as linhas ficarem iguais às do editor.
+        if (!refazendoParede && el.clientWidth && Math.abs(el.clientWidth - MG.W) > 1) {
+          refazendoParede = true;
+          renderParede(tema, false, subId);
+          refazendoParede = false;
+          return [].slice.call(el.querySelectorAll('.pp'));
+        }
+      } else {
+        el.replaceChildren.apply(el, nos);
+        medirParede();
+      }
       if (maisEl) maisEl.innerHTML = mais;
       return nos;
     }
