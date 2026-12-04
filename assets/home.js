@@ -129,7 +129,9 @@
     return out;
   }
   function pecasFixas() {
-    var ids = (S.parede && S.parede.ids) || [];
+    // Escolhidas no painel (aba "Página inicial", 03/12/2026); sem escolha, vale a lista de data/site.js.
+    var C = window.CATEGORIAS, fora = (C && C.fora) || [];
+    var ids = ((C && C.home) || (S.parede && S.parede.ids) || []).filter(function (id) { return fora.indexOf(id) < 0; });
     return ids.map(function (id) { return (window.PECAS || []).filter(function (p) { return p.id === id; })[0]; }).filter(Boolean);
   }
   // Cada peça da parede é um elemento com data-id; na troca de tema os que ficam são reaproveitados (e deslizam).

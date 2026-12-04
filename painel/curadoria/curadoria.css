@@ -428,3 +428,15 @@ body.cur-modo-colar .cur-peca { cursor: pointer; }
 #cur-barra-colar button:disabled { opacity: .4; cursor: default; }
 body.cur-modo-colar { padding-bottom: 90px; }
 .cur-copiar { margin-top: 16px; width: 100%; }
+
+/* Página inicial (03/12/2026): aba própria e marca nas peças que já estão na home. */
+.cur-aba-home { margin-right: .75rem; }
+.cur-home-explica { margin: 0 0 1rem; color: var(--fg2, inherit); opacity: .8; max-width: 60ch; }
+.cur-na-home::after {
+  content: "Na página inicial";
+  position: absolute; top: .4rem; left: .4rem;
+  padding: .15rem .45rem; border-radius: 999px;
+  background: var(--fg); color: var(--bg);
+  font-size: .7rem; line-height: 1.3; pointer-events: none;
+}
+.cur-editor-home { display: block; margin-bottom: 1rem; font-weight: 600; }

@@ -146,7 +146,8 @@ window.CATEGORIAS = {
      "nome": "Logo",
      "pecas": [
       "cromo-logo",
-      "utilex"
+      "utilex",
+      "yt"
      ]
     },
     {
@@ -187,7 +188,8 @@ window.CATEGORIAS = {
       "carnaval-galinho",
       "bananas-camisetas",
       "omarazul",
-      "tropecalia"
+      "tropecalia",
+      "yt"
      ]
     }
    ]
@@ -195,7 +197,7 @@ window.CATEGORIAS = {
   {
    "id": "redes",
    "nome": "Redes sociais",
-   "frase": "das redes",
+   "frase": "das redes sociais",
    "subs": [
     {
      "id": "criacao",
@@ -355,7 +357,8 @@ window.CATEGORIAS = {
   "carnaval-orquestra-marafreboi",
   "psb-maria-jose",
   "r-reel-1",
-  "r-reel-2"
+  "r-reel-2",
+  "carnaval-baratinha"
  ],
  "ajustes": {
   "pecas": {
@@ -363,14 +366,14 @@ window.CATEGORIAS = {
     "poster": "media/novos/carnaval-baratona/carnaval-baratona-capa.jpg"
    },
    "carnaval-menino-de-ceilandia": {
-    "poster": "media/novos/carnaval-menino-de-ceilandia/carnaval-menino-de-ceilandia-capa.jpg"
+    "poster": "media/novos/carnaval-menino-de-ceilandia/carnaval-menino-de-ceilandia-capa-2.jpg"
    },
    "carnaval-orquestra-marafreboi": {
     "video": "",
     "poster": ""
    },
    "carnaval-baile-da-piki": {
-    "poster": "media/novos/carnaval-baile-da-piki/carnaval-baile-da-piki-capa-5.jpg"
+    "poster": "media/novos/carnaval-baile-da-piki/carnaval-baile-da-piki-capa-8.jpg"
    },
    "cromo-logo": {
     "shape": "sq"
@@ -386,11 +389,11 @@ window.CATEGORIAS = {
    },
    "vertice": {
     "imgs": [
+     "media/img/social/vertice-03.jpg",
      "media/img/social/vertice-04.jpg",
      "media/img/social/vertice-05.jpg",
      "media/img/social/vertice-01.jpg",
-     "media/img/social/vertice-02.jpg",
-     "media/img/social/vertice-03.jpg"
+     "media/img/social/vertice-02.jpg"
     ]
    },
    "omarazul": {
@@ -412,15 +415,15 @@ window.CATEGORIAS = {
    },
    "psb-dora": {
     "imgs": [
+     "media/img/social/psb-dora-13.jpg",
      "media/img/social/psb-dora-1.jpg",
      "media/img/social/psb-dora-16.jpg",
-     "media/img/social/psb-dora-13.jpg",
      "media/img/social/psb-dora-14.jpg"
     ]
    },
    "baladas": {
     "titulo": "Brasília boa de dançar: baladas antigas de Brasília",
-    "poster": "media/novos/baladas/baladas-capa.jpg"
+    "poster": "media/novos/baladas/baladas-capa-2.jpg"
    },
    "m-cerrado": {
     "imgs": [
@@ -435,6 +438,9 @@ window.CATEGORIAS = {
     "poster": "media/novos/pinheiros/pinheiros-capa.jpg"
    },
    "corujones": {
+    "titulo": "Capas de disco para Corujones",
+    "onde": "Banda brasiliense Corujones",
+    "resumo": "Capas de disco da banda brasiliense Corujones; fiz a arte entre 2022 e 2023.",
     "imgs": [
      "media/img/design/corujones-01.jpg",
      "media/img/design/corujones-02.jpg",
@@ -509,19 +515,19 @@ window.CATEGORIAS = {
     ]
    },
    "carnaval-baratinha": {
-    "poster": "media/novos/carnaval-baratinha/carnaval-baratinha-capa.jpg"
+    "poster": "media/novos/carnaval-baile-da-piki/carnaval-baile-da-piki-capa-7.jpg"
    },
    "carnaval-galinho": {
-    "poster": "media/novos/carnaval-galinho/carnaval-galinho-capa.jpg"
+    "poster": "media/novos/carnaval-galinho/carnaval-galinho-capa-3.jpg"
    },
    "carnaval-raparigueiros": {
-    "poster": "media/novos/carnaval-raparigueiros/carnaval-raparigueiros-capa.jpg"
+    "poster": "media/novos/carnaval-raparigueiros/carnaval-raparigueiros-capa-3.jpg"
    },
    "aline": {
     "videos": [
      {
       "src": "media/video/aline-bertini-casa-1.mp4",
-      "poster": "media/novos/aline/aline-capa.jpg",
+      "poster": "media/novos/aline/aline-capa-2.jpg",
       "titulo": "Casa 1, horizontal"
      },
      {
@@ -541,7 +547,7 @@ window.CATEGORIAS = {
     "poster": "media/novos/r-margaridas/r-margaridas-capa.jpg"
    },
    "r-indigenas": {
-    "poster": "media/novos/r-indigenas/r-indigenas-capa.jpg"
+    "poster": "media/novos/r-indigenas/r-indigenas-capa-2.jpg"
    },
    "r-beleza": {
     "poster": "media/novos/r-beleza/r-beleza-capa-2.jpg"
@@ -622,10 +628,667 @@ window.CATEGORIAS = {
    },
    "ribaram-drone": {
     "poster": "media/novos/ribaram-drone/ribaram-drone-capa.jpg"
+   },
+   "yt": {
+    "titulo": "Canal do Correio no YouTube: identidade visual ",
+    "imgs": [
+     "media/img/design/yt-capa.jpg",
+     "media/img/design/yt-01.jpg",
+     "media/img/design/yt-07.jpg",
+     "media/img/design/yt-10.jpg",
+     "media/img/design/yt-cb-poder-2.jpg",
+     "media/img/design/yt-cb-poder-3.jpg",
+     "media/img/design/yt-09.jpg",
+     "media/img/design/yt-04.jpg",
+     "media/img/design/yt-05.jpg",
+     "media/img/design/yt-08.jpg",
+     "media/img/design/yt-capa-podcast-do-correio-2.jpg",
+     "media/img/design/yt-capa-podcast-do-correio-3.jpg",
+     "media/img/design/yt-cb-agro-2.jpg",
+     "media/img/design/yt-cb-saude-2.jpg",
+     "media/img/design/yt-conversa-com-o-ze-2.jpg",
+     "media/img/design/yt-falando-daquilo-2.jpg",
+     "media/img/design/yt-falando-daquilo-3.jpg",
+     "media/img/design/yt-noticias-v2-3-linhas-2.jpg",
+     "media/img/design/yt-pevepe-2.jpg",
+     "media/img/design/yt-pevepe-5.jpg",
+     "media/img/design/yt-pevepe-6.jpg",
+     "media/img/design/yt-se-pa-2.jpg",
+     "media/img/design/correio-reel-reels-00-00-35-19-quadro002.jpg"
+    ]
+   },
+   "bananas-capas": {
+    "titulo": "Capas de desco para Bananas Caipiras",
+    "resumo": "Capa do disco Alternatréche, da banda brasiliense Bananas Caipiras; fiz a arte em 2023.",
+    "imgs": [
+     "media/img/design/bananas-capa-03.jpg",
+     "media/img/design/bananas-capa-02.jpg",
+     "media/img/design/bananas-capa-01.jpg"
+    ]
+   },
+   "carnaval-id": {
+    "titulo": "Id visual para o CB Folia 2024",
+    "resumo": "Marca da cobertura de Carnaval 2024, com molduras para vídeo e capas; criei a identidade visual da campanha de carnaval CB Folia 2024 para o Correio Braziliense.",
+    "imgs": [
+     "media/img/design/carnaval-01.jpg",
+     "media/img/design/carnaval-02.jpg",
+     "media/img/design/carnaval-04.jpg",
+     "media/img/design/noticias-v2-3-linhas-1.jpg"
+    ]
+   },
+   "adfollow-id": {
+    "imgs": [
+     "media/img/design/adfollow-cartaz-1.jpg",
+     "media/img/design/adfollow-cartaz-2.jpg",
+     "media/img/social/adfollow-05.jpg",
+     "media/img/social/adfollow-04.jpg",
+     "media/img/social/adfollow-01.jpg",
+     "media/img/social/adfollow-perfil-provisorio.jpg"
+    ]
+   },
+   "vanessa-bicho": {
+    "imgs": [
+     "media/img/social/card-wifi.jpg",
+     "media/img/social/7-de-setembro-post.jpg",
+     "media/img/social/23-01-v3-card-vanessa-solo-final-copiar.jpg",
+     "media/img/social/fabio.jpg",
+     "media/img/social/fabio-3.jpg",
+     "media/img/design/16-09-capa-video-jogo-lulinha.jpg",
+     "media/img/social/card6.jpg",
+     "media/img/social/card-1.jpg",
+     "media/img/social/card-1-carrossel.jpg",
+     "media/img/social/card1.jpg",
+     "media/img/social/20-09-card-agrotoxicos.jpg",
+     "media/img/social/18-09-autonomia-universidades.jpg",
+     "media/img/social/card2.jpg",
+     "media/img/social/fabio-2.jpg"
+    ]
+   },
+   "utilex": {
+    "titulo": "Logo para utilex"
+   },
+   "tropecalia": {
+    "titulo": "Capa de disco para Tropeçália"
    }
   },
   "novas": []
- }
+ },
+ "grade": {
+  "design": {
+   "": [
+    {
+     "pecas": [
+      "yt"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "carnaval-id",
+      "correio-podcast-cortes"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "corujones",
+      "omarazul"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "antenado",
+      "cartilha-5g",
+      "propostas"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "fac",
+      "neo"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "buzz",
+      "conexao"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "bananas-capas",
+      "maxicrimi",
+      "tropecalia"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "adfollow-social",
+      "vertice",
+      "conexis-social"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "cromo-logo",
+      "utilex",
+      "cromo-social"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "pintura",
+      "bananas-camisetas"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "adfollow-id",
+      "carnaval-raparigueiros",
+      "carnaval-galinho"
+     ],
+     "altura": 1
+    }
+   ],
+   "identidade": [
+    {
+     "pecas": [
+      "yt"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "cartilha-5g",
+      "fac"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "carnaval-id",
+      "correio-podcast-cortes"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "buzz",
+      "conexao"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "carnaval-raparigueiros",
+      "adfollow-id"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "cromo-logo",
+      "utilex"
+     ],
+     "altura": 1
+    }
+   ],
+   "digitais": [
+    {
+     "pecas": [
+      "adfollow-social",
+      "corujones"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "yt"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "maxicrimi",
+      "omarazul"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "bananas-capas",
+      "pintura"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "conexis-social",
+      "cromo-social"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "vertice",
+      "carnaval-galinho"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "tropecalia",
+      "bananas-camisetas"
+     ],
+     "altura": 1
+    }
+   ],
+   "musica": [
+    {
+     "pecas": [
+      "corujones",
+      "bananas-capas"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "omarazul",
+      "maxicrimi"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "bananas-camisetas",
+      "tropecalia"
+     ],
+     "altura": 1
+    }
+   ],
+   "editorial": [
+    {
+     "pecas": [
+      "fac",
+      "neo"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "propostas",
+      "antenado"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "cartilha-5g"
+     ],
+     "altura": 1
+    }
+   ]
+  },
+  "redes": {
+   "": [
+    {
+     "pecas": [
+      "r-ep2",
+      "r-cerrado",
+      "r-conune"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "v-cool",
+      "carnaval-menino-de-ceilandia",
+      "r-menos"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "vanessa-bicho",
+      "adfollow-social"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "r-beleza",
+      "r-agua-mineral",
+      "r-semana-universitaria"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "ribaram-drone"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "bananas-social",
+      "vertice"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "aline",
+      "carnaval-baratona"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "r-ipes",
+      "r-margaridas",
+      "r-park-shopping"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "carnaval-baile-da-piki",
+      "carnaval-galinho",
+      "carnaval-raparigueiros"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "psb-andreia",
+      "psb-dora",
+      "cromo-social"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "r-formatura",
+      "r-ep1",
+      "r-indigenas"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "r-loteria",
+      "r-olhinhos",
+      "correio-podcast-cortes"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "conexis-videos",
+      "conexis-social"
+     ],
+     "altura": 0.83
+    },
+    {
+     "pecas": [
+      "andergraundi"
+     ],
+     "altura": 0.67,
+     "larg": {
+      "andergraundi": 0.99
+     }
+    }
+   ]
+  },
+  "texto": {
+   "": [
+    {
+     "pecas": [
+      "m-cool"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "m-roblox",
+      "baladas"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "m-bananas",
+      "m-sora"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "pinheiros",
+      "lago"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "conexis-videos",
+      "aline"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "m-cerrado",
+      "r-cerrado"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "r-olhinhos",
+      "m-detran"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "m-enem",
+      "r-menos"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "carnaval-baratona",
+      "m-menos"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "r-agua-mineral",
+      "r-semana-universitaria",
+      "r-park-shopping"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "r-formatura",
+      "r-margaridas",
+      "r-beleza"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "r-indigenas",
+      "ribaram-drone"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "r-loteria",
+      "r-conune",
+      "carnaval-galinho"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "r-ep1",
+      "r-ep2",
+      "carnaval-baile-da-piki",
+      "r-ipes"
+     ],
+     "altura": 1
+    }
+   ],
+   "materias": [
+    {
+     "pecas": [
+      "m-cool",
+      "m-detran"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "m-sora",
+      "m-roblox"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "r-cerrado",
+      "m-cerrado"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "m-menos",
+      "m-enem"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "m-bananas",
+      "r-menos",
+      "r-margaridas"
+     ],
+     "altura": 1
+    }
+   ],
+   "roteiros": [
+    {
+     "pecas": [
+      "baladas",
+      "pinheiros"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "lago",
+      "m-cool"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "aline",
+      "r-cerrado"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "r-ipes",
+      "r-margaridas",
+      "r-loteria"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "r-beleza",
+      "r-indigenas",
+      "r-menos"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "r-conune",
+      "r-formatura",
+      "r-park-shopping"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "r-ep1",
+      "r-ep2",
+      "r-agua-mineral"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "r-semana-universitaria",
+      "ribaram-drone"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "carnaval-baratona",
+      "carnaval-baile-da-piki",
+      "carnaval-galinho",
+      "r-olhinhos"
+     ],
+     "altura": 1
+    }
+   ]
+  }
+ },
+ "home": [
+  "baladas",
+  "m-cool",
+  "v-cool",
+  "pinheiros",
+  "m-roblox",
+  "carnaval-menino-de-ceilandia",
+  "r-ipes",
+  "m-cerrado",
+  "r-cerrado",
+  "lago",
+  "yt",
+  "aline",
+  "corujones",
+  "omarazul",
+  "r-semana-universitaria",
+  "r-olhinhos",
+  "r-agua-mineral",
+  "vanessa-bicho",
+  "m-sora",
+  "antenado",
+  "propostas",
+  "cartilha-5g",
+  "carnaval-id"
+ ]
 };
 window.aplicarAjustes = function () {
   var A = (window.CATEGORIAS || {}).ajustes, P = window.PECAS;

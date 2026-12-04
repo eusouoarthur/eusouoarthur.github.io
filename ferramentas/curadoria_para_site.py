@@ -1,12 +1,14 @@
 # Gera data/categorias.js a partir do que o Arthur salva no painel:
 #   _paperclip/curadoria/selecao.json  (curadoria: categorias, subcategorias, peças fora do site)
 #   _paperclip/curadoria/pecas.json    (editar peças: ordem das imagens, capas, peças novas)
+#   _paperclip/curadoria/grade.json    (teste da grade: ordem e linhas de cada vista, por categoria; "" = todas)
 # O servidor local (_paperclip/servidor.py) roda isto sozinho a cada "Salvar". À mão: python ferramentas/curadoria_para_site.py
 import json, pathlib
 
 AQUI = pathlib.Path(__file__).resolve().parent.parent          # ajuste-fino/
 SELECAO = AQUI.parent / "curadoria" / "selecao.json"
 PECAS_JSON = AQUI.parent / "curadoria" / "pecas.json"
+GRADE_JSON = AQUI.parent / "curadoria" / "grade.json"
 SAIDA = AQUI / "data" / "categorias.js"
 
 # Como cada categoria completa a frase "eu cuido ___" (Textos do site, parte 1).
@@ -40,7 +42,11 @@ for c in d["categorias"]:
     subs = [{"id": s["id"], "nome": s["nome"], "pecas": s["pecas"]} for s in c.get("subs", []) if s["pecas"]]
     cats.append({"id": c["id"], "nome": c["nome"], "frase": FRASES.get(c["id"], "de " + c["nome"].lower()), "subs": subs})
 
-dados = {"categorias": cats, "fora": d.get("fora", []), "ajustes": ajustes}
+grade = json.loads(GRADE_JSON.read_text(encoding="utf-8")) if GRADE_JSON.exists() else {}
+dados = {"categorias": cats, "fora": d.get("fora", []), "ajustes": ajustes, "grade": grade}
+# "home": peças de "Trabalhos" na página inicial, na ordem (aba "Página inicial" do painel). Sem ela, vale data/site.js.
+if isinstance(d.get("home"), list):
+    dados["home"] = d["home"]
 js = ("// GERADO por ferramentas/curadoria_para_site.py a partir do painel (curadoria e editar peças). Não editar à mão.\n"
       "// Categorias do \"eu cuido ___\" com subcategorias (só as que têm peça); \"fora\": peças que não aparecem no site;\n"
       "// \"ajustes\": mudanças feitas no painel em cada peça e peças novas.\n"

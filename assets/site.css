@@ -838,3 +838,9 @@ html.chegando body > *, html.chegando #home > * { transition: none; }
 /* Fundo da home na troca por trás do menu: some e volta com curva (02/12/2026). */
 #home > .wrap > :not(.hero) { transition: opacity .5s var(--curva); }
 html.trocando #home > .wrap > :not(.hero) { opacity: 0; transition: opacity .28s var(--curva-ida-volta); }
+/* Botão do canto "solto" (02/12/2026, pedido do Arthur): rola junto com a página e some ao descer.
+   Com o menu aberto (seta de voltar) fica preso na tela, para não sumir se a página já estiver rolada. */
+@media (hover: none), (max-width: 599px) {
+  .menu-botao { position: absolute; }
+  .hero.menu-aberto .menu-botao { position: fixed; }
+}
