@@ -129,7 +129,83 @@
     return el;
   }
 
+  // Página inicial (pedido do Arthur, 03/12/2026): as peças de "Trabalhos" quando ninguém escolheu categoria.
+  // Fica em estadoAtual.home (lista de ids, na ordem); vira CATEGORIAS.home no site.
+  const HOME = '__home';
+  const HOME_PADRAO = ['baladas', 'm-cool', 'carnaval-menino-de-ceilandia', 'lago', 'carnaval-id', 'aline'];
+  function garantirHome() {
+    if (!Array.isArray(estadoAtual.home)) {
+      const doSite = window.CATEGORIAS && Array.isArray(window.CATEGORIAS.home) ? window.CATEGORIAS.home : HOME_PADRAO;
+      estadoAtual.home = doSite.filter(id => encontrarPeca(id));
+    }
+  }
+  function naHome(pecaId) { return estadoAtual.home.indexOf(pecaId) !== -1; }
+  function alternarHome(pecaId) {
+    const i = estadoAtual.home.indexOf(pecaId);
+    if (i !== -1) estadoAtual.home.splice(i, 1);
+    else {
+      estadoAtual.home.push(pecaId);
+      const f = estadoAtual.fora.indexOf(pecaId);
+      if (f !== -1) estadoAtual.fora.splice(f, 1);
+    }
+    salvarEstado();
+    render();
+  }
+  function moverHome(de, para) {
+    const h = estadoAtual.home;
+    if (de < 0 || de >= h.length || para < 0 || para >= h.length || de === para) return;
+    const [item] = h.splice(de, 1);
+    h.splice(para, 0, item);
+    salvarEstado();
+    render();
+  }
+  function renderHome(container) {
+    const h = estadoAtual.home;
+    const secao = criarElemento('section', { class: 'cur-sub', 'data-sub': HOME }, [
+      criarElemento('h3', {}, [
+        criarElemento('span', { class: 'cur-sub-nome' }, ['Na página inicial']),
+        criarElemento('span', { class: 'cur-sub-qtd' }, [String(h.length)])
+      ]),
+      criarElemento('p', { class: 'cur-home-explica' }, ['Estas peças aparecem em "Trabalhos", nesta ordem, quando a pessoa ainda não escolheu categoria. Arraste para mudar a ordem; o × tira a peça daqui.'])
+    ]);
+    const grade = criarElemento('div', { class: 'cur-grade' });
+    if (!h.length) grade.appendChild(criarElemento('p', { class: 'cur-vazio' }, ['Nenhuma peça ainda. Clique nas peças abaixo para colocar.']));
+    h.forEach((id, idx) => {
+      const c = criarCartaoFixo(id);
+      c.appendChild(criarElemento('div', { class: 'cur-peca-mover' }, [
+        criarElemento('button', { type: 'button', class: 'cur-peca-mover-btn', 'data-mover': '-1', 'aria-label': 'Mover peça para antes', onclick: (e) => { e.stopPropagation(); moverHome(idx, idx - 1); } }, ['←']),
+        criarElemento('button', { type: 'button', class: 'cur-peca-mover-btn', 'data-mover': '1', 'aria-label': 'Mover peça para depois', onclick: (e) => { e.stopPropagation(); moverHome(idx, idx + 1); } }, ['→']),
+        criarElemento('button', { type: 'button', class: 'cur-peca-mover-btn', 'data-mover': '0', 'aria-label': 'Tirar da página inicial', onclick: (e) => { e.stopPropagation(); alternarHome(id); } }, ['×'])
+      ]));
+      arrastavel(c, '.cur-sub[data-sub="' + HOME + '"] .cur-peca', (para) => moverHome(idx, para));
+      grade.appendChild(c);
+    });
+    secao.appendChild(grade);
+    container.appendChild(secao);
+
+    // Todas as outras peças do site, para clicar e pôr na página inicial.
+    const fora = new Set(estadoAtual.fora);
+    const resto = window.PECAS.filter(p => !naHome(p.id) && !fora.has(p.id));
+    const sec2 = criarElemento('section', { class: 'cur-sub', 'data-sub': '__home-resto' }, [
+      criarElemento('h3', {}, [
+        criarElemento('span', { class: 'cur-sub-nome' }, ['Clique para colocar na página inicial']),
+        criarElemento('span', { class: 'cur-sub-qtd' }, [String(resto.length)])
+      ])
+    ]);
+    const g2 = criarElemento('div', { class: 'cur-grade' });
+    resto.forEach(p => {
+      // Mesmo cartão das outras abas, mas clonado sem o clique de abrir o editor: aqui o clique adiciona.
+      const novo = criarCartaoFixo(p.id).cloneNode(true);
+      novo.addEventListener('click', () => alternarHome(p.id));
+      novo.title = 'Colocar na página inicial';
+      g2.appendChild(novo);
+    });
+    sec2.appendChild(g2);
+    container.appendChild(sec2);
+  }
+
   function render() {
+    garantirHome();
     renderAbas();
     renderSubs();
     renderFixas();
@@ -139,6 +215,17 @@
   function renderAbas() {
     const container = $('.cur-abas');
     container.innerHTML = '';
+
+    container.appendChild(criarElemento('button', {
+      role: 'tab',
+      'aria-selected': categoriaSelecionada === HOME ? 'true' : 'false',
+      'data-cat': HOME,
+      class: 'cur-aba cur-aba-home' + (categoriaSelecionada === HOME ? ' ativa' : ''),
+      onclick: () => selecionarCategoria(HOME)
+    }, [
+      criarElemento('span', { class: 'cur-aba-nome' }, ['Página inicial']),
+      criarElemento('span', { class: 'cur-aba-qtd' }, [String(estadoAtual.home.length)])
+    ]));
 
     estadoAtual.categorias.forEach((cat, idx) => {
       const totalPecas = cat.subs.reduce((sum, s) => sum + s.pecas.length, 0);
@@ -190,6 +277,11 @@
     const container = $('.cur-subs');
     container.innerHTML = '';
 
+    const ehHome = categoriaSelecionada === HOME;
+    $('#cur-sem').hidden = ehHome;
+    $('#cur-fora').hidden = ehHome;
+    if (ehHome) { renderHome(container); return; }
+
     const cat = estadoAtual.categorias.find(c => c.id === categoriaSelecionada);
     if (!cat) return;
 
@@ -225,7 +317,7 @@
 
     const miniatura = obterMiniatura(peca);
     const cartao = criarElemento('article', {
-      class: 'cur-peca',
+      class: 'cur-peca' + (naHome(pecaId) ? ' cur-na-home' : ''),
       'data-peca': pecaId,
       onclick: (e) => {
         if (arrastou) return;
@@ -337,6 +429,13 @@
 
     tituloEl.textContent = peca.titulo;
     corpo.innerHTML = '';
+
+    const homeCheckbox = criarElemento('input', { type: 'checkbox', 'data-home': 'true', checked: naHome(pecaId) });
+    homeCheckbox.addEventListener('change', () => alternarHome(pecaId));
+    corpo.appendChild(criarElemento('label', { class: 'cur-editor-opcao cur-editor-home' }, [
+      homeCheckbox,
+      document.createTextNode(' Página inicial (aparece em "Trabalhos" antes de escolher categoria)')
+    ]));
 
     const todasSubs = obterTodasSubcategorias();
     const categoriasAgrupadas = {};
@@ -459,6 +558,8 @@
     } else {
       estadoAtual.fora.push(pecaId);
       removerPecaDeTodasSubcategorias(pecaId);
+      const h = estadoAtual.home.indexOf(pecaId);
+      if (h !== -1) estadoAtual.home.splice(h, 1);
     }
     salvarEstado();
     render();
