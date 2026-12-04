@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="pt-BR" data-root="../../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arrumar a grade</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="../painel.css">
+<link rel="preload" href="../../assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/bricolage-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/fonts.css">
+<link rel="stylesheet" href="../../assets/site.css?v=20261203b">
+<script>document.documentElement.setAttribute('data-theme','dark')</script>
+<style>
+  /* Editor da grade (03/12/2026): linhas cheias "com ritmo". Vale para "Trabalhos" na home (página inicial e cada categoria).
+     Arrastar uma peça muda a ordem ou a linha dela; soltar entre duas linhas cria uma linha nova.
+     A régua embaixo de cada linha deixa a linha menor (até 100%, o tamanho que enche a largura), sem cortar nada.
+     As setas à esquerda sobem e descem a linha inteira. A alça na borda direita de cada capa deixa a peça mais larga
+     ou mais estreita (aí a capa corta); clique duplo na alça volta ao formato original.
+     "Salvar" grava a ordem e as linhas desta vista (categoria + todas/subcategoria) para valer na versão de trabalho. */
+  .controles { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 32px 0 14px; }
+  .grupo { display: flex; flex-wrap: wrap; gap: 6px; }
+  .grupo button, .acoes button { font: 500 15px var(--texto, inherit); color: var(--fg2); background: none; border: 1px solid var(--line); padding: 8px 12px; cursor: pointer; }
+  .grupo button[aria-pressed="true"] { color: var(--fg); border-color: var(--fg); }
+  .acoes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 26px; }
+  .acoes .salvar { color: var(--bg); background: var(--fg); border-color: var(--fg); font-weight: 600; }
+  .acoes .salvar:disabled { opacity: .4; cursor: default; }
+  .acoes .estado { color: var(--fg2); font-size: 14px; margin-left: 6px; }
+  .acoes .estado.mudou { color: var(--destaque, #E5533D); }
+
+  .linhas { display: flex; flex-direction: column; }
+  /* Linha que não enche a largura (a última, ou uma que bateu na altura máxima) fica no centro (03/12/2026, pedido do Arthur). */
+  .linha { display: flex; justify-content: center; gap: var(--vao); position: relative; }
+  .item { flex: none; display: flex; flex-direction: column; gap: 9px; text-decoration: none; color: var(--fg); min-width: 0; cursor: grab; position: relative; }
+  .item figure { margin: 0; position: relative; overflow: hidden; background: rgba(231,226,216,.05); }
+  .item figure img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .item .t { font: 600 16px/1.25 var(--titulo, inherit); letter-spacing: -.01em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .item .m { font-size: 14px; color: var(--fg2); margin-top: -4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item .tipo { position: absolute; left: 10px; top: 10px; font-size: 12px; line-height: 1; padding: 5px 7px; background: rgba(13,27,42,.78); color: var(--fg); }
+  .linha.grande .item .t { font-size: 20px; }
+  .item.arrastando { opacity: .3; }
+  /* Onde a peça vai cair: barra vertical antes da peça, ou faixa entre linhas (linha nova). */
+  .item.antes::before, .item.depois::after { content: ""; position: absolute; top: 0; bottom: 0; width: 4px; background: var(--destaque, #E5533D); z-index: 3; }
+  .item.antes::before { left: calc(var(--vao) / -2 - 2px); }
+  .item.depois::after { right: calc(var(--vao) / -2 - 2px); }
+  .entre { height: 34px; position: relative; }
+  .entre.alvo::after { content: "linha nova"; position: absolute; inset: 6px 0; border: 2px dashed var(--destaque, #E5533D); color: var(--destaque, #E5533D); font-size: 13px; display: flex; align-items: center; justify-content: center; }
+  /* Régua: puxar para cima ou para baixo muda a altura da linha. */
+  .regua { position: absolute; left: 0; right: 0; bottom: -22px; height: 12px; cursor: ns-resize; z-index: 2; display: flex; align-items: center; }
+  .regua::before { content: ""; flex: 1; height: 2px; background: transparent; transition: background .15s; }
+  .regua:hover::before, .regua.ativa::before { background: var(--fg2); }
+  .regua span { position: absolute; right: 0; top: -20px; font-size: 12px; color: var(--fg2); opacity: 0; transition: opacity .15s; }
+  .regua:hover span, .regua.ativa span { opacity: 1; }
+  /* Setas da linha: à esquerda, aparecem ao passar o mouse na linha. */
+  .mover { position: absolute; left: -46px; top: 0; display: flex; flex-direction: column; gap: 4px; opacity: 0; transition: opacity .15s; }
+  .linha:hover .mover { opacity: 1; }
+  .mover button { width: 32px; height: 32px; font-size: 16px; line-height: 1; color: var(--fg); background: rgba(231,226,216,.08); border: 1px solid var(--line); cursor: pointer; }
+  .mover button:hover { border-color: var(--fg); }
+  .mover button:disabled { opacity: .25; cursor: default; }
+  /* Alça da largura da peça: faixa na borda direita da capa. */
+  .alca { position: absolute; top: 0; right: 0; bottom: 0; width: 14px; cursor: ew-resize; z-index: 2; display: flex; justify-content: center; align-items: center; }
+  .alca::before { content: ""; width: 4px; height: 44px; border-radius: 2px; background: var(--fg); opacity: 0; box-shadow: 0 0 0 1px rgba(13,27,42,.6); transition: opacity .15s; }
+  .item:hover .alca::before, .alca.ativa::before { opacity: .9; }
+  .item .fmt { position: absolute; right: 18px; bottom: 8px; font-size: 12px; line-height: 1; padding: 4px 6px; background: rgba(13,27,42,.78); color: var(--fg); }
+  @media (max-width: 1199px) { .mover { left: auto; right: 0; top: -30px; flex-direction: row; } }
+  @media (max-width: 599px) { .item .t { font-size: 14px; } .item .m { font-size: 12px; } .linha.grande .item .t { font-size: 16px; } .regua, .mover, .alca, .fmt { display: none; } .entre { height: 24px; } }
+</style>
+</head>
+<body data-sala="design">
+<nav class="painel-nav"><a href="../">Painel</a> <a href="../curadoria/">Separar as peças</a> <a href="../pecas/">Editar peças</a> <a href="./" aria-current="page">Arrumar a grade</a> <a href="../../#site">Ver o site</a></nav>
+<div class="wrap">
+  <div class="controles">
+    <div class="grupo" id="cats" aria-label="Categoria"></div>
+    <div class="grupo" id="vistas" aria-label="Subcategoria"></div>
+  </div>
+  <div class="acoes">
+    <button type="button" class="salvar" id="salvar" disabled>Salvar esta ordem</button>
+    <button type="button" id="desfazer">Desfazer mudanças</button>
+    <button type="button" id="auto">Arrumar sozinho</button>
+    <span class="estado" id="estado"></span>
+  </div>
+  <div class="linhas" id="grade"></div>
+</div>
+<script src="../../data/site.js"></script>
+<script src="../../data/categorias.js?v=20261203b"></script>
+<script src="../../data/pecas.js?v=20261203b"></script>
+<script src="../../data/imagens.js"></script>
+<script src="../../data/materias.js"></script>
+<script src="../../assets/site.js?v=20261203b"></script>
+<script src="../../assets/grade.js?v=20261203b"></script>
+<script>
+(function () {
+  var A = window.AR, S = A.S, esc = A.esc;
+  var porId = {};
+  (window.PECAS || []).forEach(function (p) { porId[p.id] = p; });
+  var temas = S.temas.filter(function (t) { return t.id !== 'automacao'; });
+  var SALVO = (window.CATEGORIAS && window.CATEGORIAS.grade) || {};
+  var G = window.GRADE;
+  var cat = G.HOME, vista = '';          // vista: '' = todas, ou o id da subcategoria
+  var linhas = [];                        // [{ pecas: [id...], altura: 1, larg: { id: fator } }]
+  var mudou = false;
+  var MIN_A = 0.4, MAX_A = 1;             // régua: a linha vai de 40% a 100% (100% = enche a largura); nunca corta
+  var MIN_F = 0.4, MAX_F = 2.5;           // alça: a peça fica de 40% a 250% da largura original (aí corta)
+  var MAX_H = 640;                        // linha nunca passa desta altura (senão uma peça sozinha ficaria gigante)
+
+  // Contas da grade: as mesmas da home (assets/grade.js).
+  function capaDe(p) { return G.capaDe(p); }
+  function prop(id) { return G.prop(porId[id]); }
+  function tamanhos(l, M) { return G.tamanhos(l, M, porId); }
+  // Atualiza na tela só as medidas de uma linha (régua e alça mexem ao vivo, sem redesenhar tudo).
+  function aplicarLinha(li) {
+    var l = linhas[li], el = grade.querySelector('.linha[data-l="' + li + '"]'); if (!el) return;
+    var t = tamanhos(l, medidas());
+    [].forEach.call(el.querySelectorAll('.item'), function (it, k) {
+      it.style.width = t.w[k].toFixed(1) + 'px';
+      it.querySelector('figure').style.height = t.h.toFixed(1) + 'px';
+      var f = (l.larg || {})[it.dataset.id], fmt = it.querySelector('.fmt');
+      if (fmt) { fmt.textContent = f && f !== 1 ? Math.round(f * 100) + '%' : ''; fmt.hidden = !f || f === 1; }
+    });
+    el.querySelector('.regua span').textContent = Math.round(Math.min(MAX_A, l.altura || 1) * 100) + '%';
+  }
+  function ehVideo(p) { return !!(p.video || p.videos); }
+  function tema() { return temas.filter(function (x) { return x.id === cat; })[0]; }
+
+  function pecasPadrao() { return G.pecasPadrao(cat, vista); }
+  function medidas() {
+    return G.medidas(document.getElementById('grade').clientWidth);
+  }
+  function automatico(ids) { return G.automatico(ids, medidas(), porId); }
+  // Linhas salvas valem no computador; peça nova (que não está no salvo) entra numa linha no fim; peça que saiu some.
+  function carregar() {
+    var salvo = (SALVO[cat] || {})[vista];
+    if (!salvo) { linhas = automatico(pecasPadrao()); return; }
+    var G0 = window.CATEGORIAS.grade; window.CATEGORIAS.grade = SALVO;
+    linhas = G.linhas(cat, vista, medidas(), pecasPadrao());
+    window.CATEGORIAS.grade = G0;
+  }
+
+  function desenhar() {
+    var M = medidas(), grade = document.getElementById('grade');
+    grade.style.setProperty('--vao', M.vao + 'px');
+    // Celular: mantém a ordem, mas divide as linhas de novo para caber.
+    var ls = M.cel ? automatico([].concat.apply([], linhas.map(function (l) { return l.pecas; }))) : linhas;
+    var html = '<div class="entre" data-antes="0"></div>';
+    ls.forEach(function (l, li) {
+      var t = tamanhos(l, M);
+      html += '<div class="linha' + (t.h > M.base * 1.4 ? ' grande' : '') + '" data-l="' + li + '">' +
+        (M.cel ? '' : '<div class="mover"><button type="button" data-sobe="' + li + '" title="Subir a linha"' + (li === 0 ? ' disabled' : '') + '>↑</button>' +
+          '<button type="button" data-desce="' + li + '" title="Descer a linha"' + (li === ls.length - 1 ? ' disabled' : '') + '>↓</button></div>') +
+        l.pecas.map(function (id, k) {
+        var p = porId[id], w = t.w[k], meta = [p.periodo, p.onde].filter(Boolean).join(' · '), f = (l.larg || {})[id];
+        return '<a class="item" draggable="true" data-id="' + esc(id) + '" href="#" style="width:' + w.toFixed(1) + 'px"><figure style="height:' + t.h.toFixed(1) + 'px">' +
+          A.pic(capaDe(p), Math.ceil(w) + 'px') + (ehVideo(p) ? '<span class="tipo">vídeo</span>' : '') +
+          '<span class="fmt"' + (f && f !== 1 ? '' : ' hidden') + '>' + (f ? Math.round(f * 100) + '%' : '') + '</span>' +
+          '<span class="alca" title="Puxe para a peça ficar mais larga ou mais estreita (clique duplo volta ao original)" draggable="false"></span></figure>' +
+          '<span class="t">' + esc(p.titulo) + '</span>' + (meta ? '<span class="m">' + esc(meta) + '</span>' : '') + '</a>';
+      }).join('') + '<div class="regua" data-l="' + li + '" title="Puxe para cima para diminuir a linha (100% = largura toda)"><span>' + Math.round(Math.min(MAX_A, l.altura || 1) * 100) + '%</span></div></div>' +
+      '<div class="entre" data-antes="' + (li + 1) + '"></div>';
+    });
+    grade.innerHTML = html;
+    var est = document.getElementById('estado');
+    var salvo = !!(SALVO[cat] || {})[vista];
+    est.textContent = mudou ? 'Mudanças não salvas' : (salvo ? 'Esta ordem está salva' : 'Ordem automática (nada salvo ainda)');
+    est.classList.toggle('mudou', mudou);
+    document.getElementById('salvar').disabled = !mudou;
+  }
+  function marcar() { mudou = true; desenhar(); }
+
+  // ---- Arrastar peças ----
+  var grade = document.getElementById('grade'), arrastado = null, alvoEl = null, lado = null;
+  function limparAlvo() { if (alvoEl) alvoEl.classList.remove('antes', 'depois', 'alvo'); alvoEl = null; }
+  grade.addEventListener('click', function (e) { if (e.target.closest('.item')) e.preventDefault(); });
+  grade.addEventListener('dragstart', function (e) {
+    var it = e.target.closest('.item'); if (!it) return;
+    arrastado = it.dataset.id; it.classList.add('arrastando');
+    e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', arrastado);
+  });
+  grade.addEventListener('dragend', function () { limparAlvo(); arrastado = null; grade.querySelectorAll('.arrastando').forEach(function (n) { n.classList.remove('arrastando'); }); });
+  grade.addEventListener('dragover', function (e) {
+    if (!arrastado) return;
+    var it = e.target.closest('.item'), en = e.target.closest('.entre');
+    var novo = null, l = null;
+    if (it && it.dataset.id !== arrastado) { var r = it.getBoundingClientRect(); novo = it; l = e.clientX < r.left + r.width / 2 ? 'antes' : 'depois'; }
+    else if (en) { novo = en; l = 'alvo'; }
+    else if (e.target.closest('.linha')) { var ult = e.target.closest('.linha').querySelector('.item:last-of-type'); if (ult && ult.dataset.id !== arrastado) { novo = ult; l = 'depois'; } }
+    if (!novo) return;
+    e.preventDefault();
+    if (novo !== alvoEl || l !== lado) { limparAlvo(); alvoEl = novo; lado = l; novo.classList.add(l); }
+  });
+  grade.addEventListener('drop', function (e) {
+    if (!arrastado || !alvoEl) return;
+    e.preventDefault();
+    var id = arrastado;
+    if (medidas().cel) return; // no celular só se vê; arrumar é no computador
+    // tira a peça de onde estava
+    var fator = null;
+    linhas.forEach(function (l) { var k = l.pecas.indexOf(id); if (k >= 0) { l.pecas.splice(k, 1); if (l.larg && l.larg[id]) { fator = l.larg[id]; delete l.larg[id]; } } });
+    var larg = {}; if (fator) larg[id] = fator;
+    if (lado === 'alvo') {
+      var antes = +alvoEl.dataset.antes;
+      linhas.splice(antes, 0, { pecas: [id], altura: 1, larg: larg });
+    } else {
+      var alvoId = alvoEl.dataset.id;
+      linhas.forEach(function (l) { var k = l.pecas.indexOf(alvoId); if (k >= 0) { l.pecas.splice(lado === 'antes' ? k : k + 1, 0, id); if (fator) (l.larg = l.larg || {})[id] = fator; } });
+    }
+    linhas = linhas.filter(function (l) { return l.pecas.length; });
+    limparAlvo(); arrastado = null;
+    marcar();
+  });
+
+  // ---- Régua de altura (só diminui; 100% = enche a largura; nunca corta) ----
+  grade.addEventListener('pointerdown', function (e) {
+    var rg = e.target.closest('.regua'); if (!rg) return;
+    e.preventDefault();
+    var li = +rg.dataset.l, y0 = e.clientY, a0 = Math.min(MAX_A, linhas[li].altura || 1);
+    var h1 = tamanhos(linhas[li], medidas()).h0;
+    rg.classList.add('ativa');
+    function mover(ev) {
+      linhas[li].altura = Math.round(Math.max(MIN_A, Math.min(MAX_A, a0 + (ev.clientY - y0) / h1)) * 100) / 100;
+      aplicarLinha(li); rg.classList.add('ativa');
+    }
+    function soltar() { removeEventListener('pointermove', mover); removeEventListener('pointerup', soltar); rg.classList.remove('ativa'); if (linhas[li].altura !== a0) marcar(); }
+    addEventListener('pointermove', mover); addEventListener('pointerup', soltar);
+  });
+
+  // ---- Alça: largura de uma peça (a capa corta para caber no formato novo) ----
+  grade.addEventListener('pointerdown', function (e) {
+    var al = e.target.closest('.alca'); if (!al) return;
+    e.preventDefault(); e.stopPropagation();
+    var it = al.closest('.item'), id = it.dataset.id, li = +it.closest('.linha').dataset.l, l = linhas[li];
+    l.larg = l.larg || {};
+    var f0 = l.larg[id] || 1, x0 = e.clientX, w0 = it.getBoundingClientRect().width;
+    al.classList.add('ativa');
+    function mover(ev) {
+      var f = Math.max(MIN_F, Math.min(MAX_F, f0 * (w0 + (ev.clientX - x0)) / w0));
+      l.larg[id] = Math.round(f * 100) / 100;
+      aplicarLinha(li);
+    }
+    function soltar() { removeEventListener('pointermove', mover); removeEventListener('pointerup', soltar); al.classList.remove('ativa'); if (l.larg[id] === 1) delete l.larg[id]; if ((l.larg[id] || 1) !== f0) marcar(); }
+    addEventListener('pointermove', mover); addEventListener('pointerup', soltar);
+  });
+  grade.addEventListener('dblclick', function (e) {
+    var al = e.target.closest('.alca'); if (!al) return;
+    var it = al.closest('.item'), l = linhas[+it.closest('.linha').dataset.l];
+    if (l.larg && l.larg[it.dataset.id]) { delete l.larg[it.dataset.id]; marcar(); }
+  });
+  // A alça não pode iniciar o arrastar da peça.
+  grade.addEventListener('dragstart', function (e) { if (e.target.closest && e.target.closest('.alca')) e.preventDefault(); }, true);
+
+  // ---- Setas: subir e descer a linha inteira ----
+  grade.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-sobe], [data-desce]'); if (!b) return;
+    var i = +(b.dataset.sobe || b.dataset.desce), j = b.dataset.sobe != null ? i - 1 : i + 1;
+    if (j < 0 || j >= linhas.length) return;
+    var x = linhas[i]; linhas[i] = linhas[j]; linhas[j] = x;
+    marcar();
+  });
+
+  // ---- Botões ----
+  document.getElementById('salvar').addEventListener('click', function () {
+    var b = this; b.disabled = true; b.textContent = 'Salvando…';
+    var corpo = { cat: cat, vista: vista, linhas: linhas.map(function (l) { var o = { pecas: l.pecas, altura: Math.min(MAX_A, l.altura || 1) }; if (l.larg && Object.keys(l.larg).length) o.larg = l.larg; return o; }) };
+    fetch('/painel/grade/salvar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); })
+      .then(function () { (SALVO[cat] = SALVO[cat] || {})[vista] = corpo.linhas; mudou = false; b.textContent = 'Salvar esta ordem'; desenhar(); })
+      .catch(function () { b.textContent = 'Salvar esta ordem'; b.disabled = false; document.getElementById('estado').textContent = 'Não salvou: o servidor está desligado? Me avise.'; });
+  });
+  document.getElementById('desfazer').addEventListener('click', function () { mudou = false; carregar(); desenhar(); });
+  document.getElementById('auto').addEventListener('click', function () { linhas = automatico(pecasPadrao()); marcar(); });
+  addEventListener('beforeunload', function (e) { if (mudou) { e.preventDefault(); e.returnValue = ''; } });
+
+  // ---- Categoria e subcategoria ----
+  function botoes() {
+    document.getElementById('cats').innerHTML = '<button type="button" data-c="' + G.HOME + '" aria-pressed="' + (cat === G.HOME) + '">página inicial</button>' + temas.map(function (t) { return '<button type="button" data-c="' + esc(t.id) + '" aria-pressed="' + (t.id === cat) + '">' + esc(t.curto) + '</button>'; }).join('');
+    var subs = cat === G.HOME ? [] : tema().subs;
+    document.getElementById('vistas').innerHTML = subs.length < 2 ? '' : [{ id: '', nome: 'todas' }].concat(subs).map(function (s) {
+      return '<button type="button" data-v="' + esc(s.id) + '" aria-pressed="' + (s.id === vista) + '">' + esc(s.nome.toLowerCase()) + '</button>';
+    }).join('');
+  }
+  function trocar(fn) { if (mudou && !confirm('Tem mudança não salva nesta vista. Trocar mesmo assim?')) return; fn(); mudou = false; botoes(); carregar(); desenhar(); }
+  document.getElementById('cats').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) trocar(function () { cat = b.dataset.c; vista = ''; }); });
+  document.getElementById('vistas').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) trocar(function () { vista = b.dataset.v; }); });
+
+  var larg = innerWidth, larg0 = document.getElementById('grade').clientWidth;
+  addEventListener('resize', function () { if (innerWidth !== larg) { larg = innerWidth; if (!mudou) carregar(); desenhar(); } });
+  botoes(); carregar(); desenhar();
+  // A barra de rolagem aparece depois do primeiro desenho e estreita a grade: refaz com a largura certa (igual à home).
+  if (medidas().W !== larg0) { carregar(); desenhar(); }
+})();
+</script>
+</body>
+</html>

@@ -1262,6 +1262,82 @@ window.CATEGORIAS = {
      "altura": 1
     }
    ]
+  },
+  "__home": {
+   "": [
+    {
+     "pecas": [
+      "baladas",
+      "pinheiros"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "m-sora",
+      "m-roblox"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "m-cool",
+      "v-cool"
+     ],
+     "altura": 1,
+     "larg": {
+      "m-cool": 0.89,
+      "v-cool": 1.12
+     }
+    },
+    {
+     "pecas": [
+      "m-cerrado",
+      "r-cerrado",
+      "carnaval-menino-de-ceilandia",
+      "lago"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "r-semana-universitaria",
+      "r-olhinhos",
+      "r-agua-mineral",
+      "r-ipes"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "yt"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "antenado",
+      "propostas",
+      "cartilha-5g",
+      "carnaval-id"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "corujones",
+      "omarazul"
+     ],
+     "altura": 1
+    },
+    {
+     "pecas": [
+      "aline",
+      "vanessa-bicho"
+     ],
+     "altura": 1
+    }
+   ]
   }
  },
  "home": [
