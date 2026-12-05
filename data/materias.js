@@ -101,7 +101,7 @@ window.MATERIAS = {
  },
  "metropoles-detran": {
   "id": "metropoles-detran",
-  "titulo": "Vídeo: “” fica furioso com atraso de 5 minutos no Detran",
+  "titulo": "Vídeo: “esquentadinho” fica furioso com atraso de 5 minutos no Detran",
   "veiculo": "Metrópoles",
   "editoria": "Distrito Federal",
   "data": "2025-02-13",

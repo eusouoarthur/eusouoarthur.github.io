@@ -57,6 +57,9 @@ def process_image(img_path):
         
         # Larguras a gerar (nunca amplia)
         widths = sorted(set(min(L, w) for L in THUMB_WIDTHS))
+        # Capas que aparecem grandes na grade ganharam uma de 1600 px (04/12/2026): mantém se já existe.
+        if w > 900 and (img_path.parent / f"{img_path.stem}.{min(1600, w)}.avif").exists():
+            widths = sorted(set(widths) | {min(1600, w)})
         
         # Converte para modo apropriado
         if has_transparency(img):
