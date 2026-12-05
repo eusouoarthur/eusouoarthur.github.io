@@ -11,7 +11,7 @@
     // ——— Design Gráfico ———
     { id: "yt", salas: ["design"], titulo: "Canal do Correio no YouTube: identidade e capas", periodo: "2023–2024", onde: "Correio Braziliense", papel: "Identidade visual e thumbnails", shape: "wide",
       resumo: "Identidade e capas dos podcasts e programas do canal do Correio no YouTube; fiz a identidade visual e as thumbnails para o Correio Braziliense.",
-      imgs: imgs("design", ["yt-01", "yt-02", "yt-03", "yt-04", "yt-05", "yt-07", "yt-08", "yt-09", "yt-10", "yt-capa", "yt-capa-podcast-do-correio-2", "yt-capa-podcast-do-correio-3", "yt-cb-agro-2", "yt-cb-agro-3", "yt-cb-poder-2", "yt-cb-poder-3", "yt-cb-saude-2", "yt-cb-saude-3", "yt-conversa-com-o-ze-2", "yt-corte", "yt-cortes-cb-poder", "yt-falando-daquilo-2", "yt-falando-daquilo-3", "yt-noticias-v1-2-linhas", "yt-noticias-v2-3-linhas-2", "yt-noticias-v2-3-linhas-3", "yt-noticias-v2-3-linhas-4", "yt-pevepe-2", "yt-pevepe-3", "yt-pevepe-5", "yt-pevepe-6", "yt-pevepe-7", "yt-se-pa-2", "correio-reel-reels-00-00-35-19-quadro002"]).concat([I + "design/falando-daquilo-logo.png"]) },
+      imgs: imgs("design", ["yt-01", "yt-02", "yt-03", "yt-04", "yt-05", "yt-07", "yt-08", "yt-09", "yt-10", "yt-capa", "yt-capa-podcast-do-correio-2", "yt-capa-podcast-do-correio-3", "yt-cb-agro-2", "yt-cb-agro-3", "yt-cb-poder-2", "yt-cb-poder-3", "yt-cb-saude-2", "yt-cb-saude-3", "yt-conversa-com-o-ze-2", "yt-corte", "yt-cortes-cb-poder", "yt-falando-daquilo-2", "yt-falando-daquilo-3", "yt-noticias-v1-2-linhas", "yt-noticias-v2-3-linhas-2", "yt-noticias-v2-3-linhas-3", "yt-noticias-v2-3-linhas-4", "yt-pevepe-2", "yt-pevepe-3", "yt-pevepe-5", "yt-pevepe-6", "yt-pevepe-7", "yt-se-pa-2"]).concat([I + "design/falando-daquilo-logo.png"]) },
     { id: "carnaval-id", salas: ["design"], titulo: "Carnaval 2024: identidade", periodo: "2024", onde: "Correio Braziliense", papel: "Identidade visual e motion graphics da logo animada", shape: "sq",
       resumo: "Marca da cobertura de Carnaval 2024, com molduras para vídeo e capas; criei a identidade visual para o Correio Braziliense.",
       imgs: imgs("design", ["carnaval-01", "carnaval-02", "carnaval-03", "carnaval-04", "carnaval-amarelo-e-rosa", "carnaval-azul-e-roxo", "carnaval-prancheta-1-copiar-10", "carnaval-rosa-e-amarelo", "noticias-v2-3-linhas-1"]) },
@@ -257,6 +257,10 @@
       resumo: "Reel sobre a campanha do Hospital da Criança de Brasília contra o retinoblastoma, no Conjunto Nacional; fiz o vídeo para o Correio Braziliense.",
       video: V + "r-olhinhos.mp4", poster: V + "r-olhinhos.jpg",
       link: { url: "https://www.instagram.com/reel/CxREKtiuATD/", rotulo: "Ver no Instagram do Correio" } },
+    // 05/12/2026: reel do Prêmio Engenho (Arthur: captação, roteiro e edição). Só o quadro por enquanto; o vídeo não está no computador.
+    { id: "r-engenho", salas: ["video"], titulo: "Prêmio Engenho: Correio tem finalistas em noite de homenagem à Dad Squarisi", periodo: "2023", onde: "Correio Braziliense", papel: "Captação, roteiro e edição", shape: "v",
+      resumo: "Reel sobre o 18º Prêmio Engenho de Comunicação, que teve finalistas do Correio e homenageou Dad Squarisi; fiz captação, roteiro e edição para o Correio Braziliense.",
+      imgs: ["media/img/video/correio-reel-reels-00-00-35-19-quadro002.jpg"] },
 
     // ——— Matérias jornalísticas (agora de volta na sala jornalismo) ———
     { id: "m-enem", salas: ["jornalismo"], titulo: "Começa último dia de provas do Enem 2023; acompanhe a cobertura", periodo: "2023", onde: "Correio Braziliense", papel: "Cobertura em equipe", shape: "h",
