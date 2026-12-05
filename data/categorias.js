@@ -42,7 +42,8 @@ window.CATEGORIAS = {
       "r-reel-2",
       "ribaram-drone",
       "lago",
-      "r-reel-1"
+      "r-reel-1",
+      "r-engenho"
      ]
     },
     {
@@ -74,7 +75,8 @@ window.CATEGORIAS = {
       "carnaval-baratinha",
       "carnaval-galinho",
       "carnaval-raparigueiros",
-      "r-olhinhos"
+      "r-olhinhos",
+      "r-engenho"
      ]
     },
     {
@@ -663,8 +665,7 @@ window.CATEGORIAS = {
      "media/img/design/yt-pevepe-2.jpg",
      "media/img/design/yt-pevepe-5.jpg",
      "media/img/design/yt-pevepe-6.jpg",
-     "media/img/design/yt-se-pa-2.jpg",
-     "media/img/design/correio-reel-reels-00-00-35-19-quadro002.jpg"
+     "media/img/design/yt-se-pa-2.jpg"
     ]
    },
    "bananas-capas": {
