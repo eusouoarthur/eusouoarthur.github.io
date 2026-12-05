@@ -253,6 +253,8 @@
             var n = nos[k++];
             n.style.width = t.w[j].toFixed(1) + 'px';
             n.querySelector('figure').style.height = t.h.toFixed(1) + 'px';
+            // Peça grande na grade pede a imagem do tamanho em que aparece, não a de 360 px (04/12/2026).
+            n.querySelectorAll('figure source').forEach(function (s) { s.sizes = Math.ceil(t.w[j]) + 'px'; });
             linha.appendChild(n);
           });
           return linha;

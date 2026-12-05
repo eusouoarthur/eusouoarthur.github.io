@@ -376,7 +376,8 @@ window.CATEGORIAS = {
     "poster": "media/novos/carnaval-baile-da-piki/carnaval-baile-da-piki-capa-8.jpg"
    },
    "cromo-logo": {
-    "shape": "sq"
+    "shape": "sq",
+    "titulo": "Logo da Cromo Comunicação"
    },
    "neo": {
     "imgs": [
@@ -394,12 +395,14 @@ window.CATEGORIAS = {
      "media/img/social/vertice-05.jpg",
      "media/img/social/vertice-01.jpg",
      "media/img/social/vertice-02.jpg"
-    ]
+    ],
+    "titulo": "Posts para a Vértice Comunicação & Jornalismo"
    },
    "omarazul": {
     "imgs": [
      "media/img/design/omarazul-02.jpg"
-    ]
+    ],
+    "titulo": "Capas de disco para Omarazul"
    },
    "pintura": {
     "imgs": [
@@ -422,7 +425,7 @@ window.CATEGORIAS = {
     ]
    },
    "baladas": {
-    "titulo": "Brasília boa de dançar: baladas antigas de Brasília",
+    "titulo": "Brasília boa de dançar: as baladas antigas da capital",
     "poster": "media/novos/baladas/baladas-capa-2.jpg"
    },
    "m-cerrado": {
@@ -512,7 +515,8 @@ window.CATEGORIAS = {
       "poster": "media/novos/bananas-social/bananas-social-capa.jpg",
       "titulo": "Reel de divulgação do Alternatréche"
      }
-    ]
+    ],
+    "titulo": "Divulgação do disco Alternatréche, de Bananas Caipiras"
    },
    "carnaval-baratinha": {
     "poster": "media/novos/carnaval-baile-da-piki/carnaval-baile-da-piki-capa-7.jpg"
@@ -538,10 +542,12 @@ window.CATEGORIAS = {
     ]
    },
    "r-cerrado": {
-    "poster": "media/novos/r-cerrado/r-cerrado-capa.jpg"
+    "poster": "media/novos/r-cerrado/r-cerrado-capa.jpg",
+    "titulo": "A bordo de Kombi, Escola do Cerrado dá aula de resistência e transformação social"
    },
    "r-ipes": {
-    "poster": "media/novos/r-ipes/r-ipes-capa.jpg"
+    "poster": "media/novos/r-ipes/r-ipes-capa.jpg",
+    "titulo": "Ipês brancos florescem em Brasília"
    },
    "r-margaridas": {
     "poster": "media/novos/r-margaridas/r-margaridas-capa.jpg"
@@ -553,10 +559,12 @@ window.CATEGORIAS = {
     "poster": "media/novos/r-beleza/r-beleza-capa-2.jpg"
    },
    "r-menos": {
-    "poster": "media/novos/r-menos/r-menos-capa.jpg"
+    "poster": "media/novos/r-menos/r-menos-capa.jpg",
+    "titulo": "Menos é Mais retorna a Brasília com show Churrasquinho Menos é Mais"
    },
    "r-conune": {
-    "poster": "media/novos/r-conune/r-conune-capa.jpg"
+    "poster": "media/novos/r-conune/r-conune-capa.jpg",
+    "titulo": "Começa o 59º Conune, encontro da juventude política"
    },
    "conexis-videos": {
     "videos": [
@@ -603,14 +611,16 @@ window.CATEGORIAS = {
     ]
    },
    "r-park-shopping": {
-    "poster": "media/novos/r-park-shopping/r-park-shopping-capa.jpg"
+    "poster": "media/novos/r-park-shopping/r-park-shopping-capa.jpg",
+    "titulo": "ParkShopping realiza evento em comemoração aos seus 40 anos"
    },
    "r-roland": {
     "video": "",
     "poster": ""
    },
    "r-agua-mineral": {
-    "poster": "media/novos/r-agua-mineral/r-agua-mineral-capa.jpg"
+    "poster": "media/novos/r-agua-mineral/r-agua-mineral-capa.jpg",
+    "titulo": "Sábado de calor leva brasilienses à Água Mineral"
    },
    "correio-podcast-cortes": {
     "videos": [
@@ -630,7 +640,7 @@ window.CATEGORIAS = {
     "poster": "media/novos/ribaram-drone/ribaram-drone-capa.jpg"
    },
    "yt": {
-    "titulo": "Canal do Correio no YouTube: identidade visual ",
+    "titulo": "Identidade visual do canal do Correio no YouTube",
     "imgs": [
      "media/img/design/yt-capa.jpg",
      "media/img/design/yt-01.jpg",
@@ -658,7 +668,7 @@ window.CATEGORIAS = {
     ]
    },
    "bananas-capas": {
-    "titulo": "Capas de desco para Bananas Caipiras",
+    "titulo": "Capa do disco Alternatréche, de Bananas Caipiras",
     "resumo": "Capa do disco Alternatréche, da banda brasiliense Bananas Caipiras; fiz a arte em 2023.",
     "imgs": [
      "media/img/design/bananas-capa-03.jpg",
@@ -667,7 +677,7 @@ window.CATEGORIAS = {
     ]
    },
    "carnaval-id": {
-    "titulo": "Id visual para o CB Folia 2024",
+    "titulo": "Identidade visual do CB Folia 2024",
     "resumo": "Marca da cobertura de Carnaval 2024, com molduras para vídeo e capas; criei a identidade visual da campanha de carnaval CB Folia 2024 para o Correio Braziliense.",
     "imgs": [
      "media/img/design/carnaval-01.jpg",
@@ -702,13 +712,47 @@ window.CATEGORIAS = {
      "media/img/social/18-09-autonomia-universidades.jpg",
      "media/img/social/card2.jpg",
      "media/img/social/fabio-2.jpg"
-    ]
+    ],
+    "titulo": "Redes sociais de Vanessa É O Bicho"
    },
    "utilex": {
-    "titulo": "Logo para utilex"
+    "titulo": "Logo para a Utilex"
    },
    "tropecalia": {
     "titulo": "Capa de disco para Tropeçália"
+   },
+   "maxicrimi": {
+    "titulo": "Capa de disco para Maxi Crimi"
+   },
+   "bananas-camisetas": {
+    "titulo": "Estampas de camiseta para Bananas Caipiras"
+   },
+   "adfollow-social": {
+    "titulo": "Redes sociais da AdFollow"
+   },
+   "andergraundi": {
+    "titulo": "Divulgação do evento Andergraundi"
+   },
+   "r-loteria": {
+    "titulo": "Lotérica “pé quente” da 106 Sul vende aposta ganhadora da Mega-Sena"
+   },
+   "r-semana-universitaria": {
+    "titulo": "Semana Universitária da UnB promove mostra de cursos de graduação"
+   },
+   "r-formatura": {
+    "titulo": "Correio realiza formatura do curso Jornalismo na Prática"
+   },
+   "r-ep1": {
+    "titulo": "Na Bola e na Bala: episódio 1"
+   },
+   "r-ep2": {
+    "titulo": "Na Bola e na Bala: episódio 2"
+   },
+   "r-olhinhos": {
+    "titulo": "De olho nos olhinhos: campanha contra o retinoblastoma"
+   },
+   "shows-2018": {
+    "titulo": "Fotos de shows em Brasília"
    }
   },
   "novas": []
@@ -1274,21 +1318,21 @@ window.CATEGORIAS = {
     },
     {
      "pecas": [
-      "m-sora",
-      "m-roblox"
-     ],
-     "altura": 1
-    },
-    {
-     "pecas": [
       "m-cool",
       "v-cool"
      ],
      "altura": 1,
      "larg": {
-      "m-cool": 0.89,
+      "m-cool": 0.87,
       "v-cool": 1.12
      }
+    },
+    {
+     "pecas": [
+      "m-sora",
+      "m-roblox"
+     ],
+     "altura": 1
     },
     {
      "pecas": [
